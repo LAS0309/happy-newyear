@@ -6,7 +6,6 @@
 <title>Written in 2026 · Opened in 2027</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@300;400;500&display=swap');
-
   :root{
     --sky-top:#120d21;--sky-mid:#23193b;--sky-bot:#3a2a5e;
     --lavender:#d8c7ff;--lavender-soft:rgba(216,199,255,.72);
@@ -24,24 +23,76 @@
   #stars{position:absolute;inset:0;pointer-events:none;z-index:1}
   .star{position:absolute;border-radius:50%;background:#fff;opacity:.4;animation:twinkle var(--dur,4s) ease-in-out infinite}
   @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.9)}50%{opacity:.95;transform:scale(1.2)}}
+
+  /* 左上角全局音乐播放器 */
+  .bgm-dock{
+    position:absolute;top:14px;left:14px;z-index:60;
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+    pointer-events:none;
+  }
+  .bgm-dock .bgm-hint{
+    font-size:10px;letter-spacing:.1em;color:var(--lavender-soft);
+    white-space:nowrap;text-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.92;
+  }
+  .bgm-dock .bgm-toggle{
+    pointer-events:auto;appearance:none;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(25,19,41,.72);
+    border:1px solid rgba(216,199,255,.42);
+    color:#f4effd;font-family:var(--font-zh-serif);font-size:11.5px;letter-spacing:.06em;
+    padding:7px 12px;border-radius:999px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+    transition:background .25s ease,transform .2s ease,border-color .25s ease;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .bgm-dock .bgm-toggle:active{transform:scale(.96)}
+  .bgm-dock .bgm-toggle .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:rgba(216,199,255,.55);
+    box-shadow:0 0 8px rgba(216,199,255,.45);flex:0 0 auto;
+  }
+  .bgm-dock .bgm-toggle.playing{
+    border-color:rgba(243,228,198,.7);background:rgba(60,44,98,.82);
+  }
+  .bgm-dock .bgm-toggle.playing .dot{
+    background:#f3e4c6;box-shadow:0 0 10px rgba(243,228,198,.85);
+    animation:pulseDot 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseDot{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.35);opacity:1}}
+
   .newyear-glow{position:absolute;inset:0;pointer-events:none;z-index:2;
     background:radial-gradient(circle at 50% 28%,rgba(216,199,255,.22),transparent 65%);
     opacity:0;transition:opacity 1.8s ease}
   .newyear-glow.active{opacity:1}
+
+  /* 两侧背景鲸鱼 */
+  .side-whales{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;}
+  .side-whale{position:absolute;opacity:.28;filter:drop-shadow(0 0 6px rgba(216,199,255,.35));animation:sideDrift 12s ease-in-out infinite;}
+  .side-whale svg{width:100%;height:100%;display:block;}
+  .side-whale.w1{left:-16px;top:24%;width:84px;height:42px;opacity:.24;animation-duration:14s;}
+  .side-whale.w2{left:6px;top:56%;width:58px;height:29px;opacity:.18;animation-duration:17s;animation-direction:reverse;}
+  .side-whale.w3{left:-10px;top:78%;width:72px;height:36px;opacity:.2;animation-duration:15s;}
+  .side-whale.w4{right:-18px;top:31%;width:76px;height:38px;opacity:.22;animation-duration:16s;animation-direction:reverse;}
+  .side-whale.w5{right:2px;top:62%;width:52px;height:26px;opacity:.17;animation-duration:13s;}
+  .side-whale.w6{right:-12px;top:83%;width:66px;height:33px;opacity:.19;animation-duration:18s;animation-direction:reverse;}
+  @keyframes sideDrift{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+
+  /* 顶部主鲸鱼 */
   #whale-layer{position:absolute;inset:0;pointer-events:none;z-index:30}
-  #whale-wrap{position:absolute;top:5.5%;left:50%;width:156px;height:78px;transform:translate(-50%,0);
-    transition:transform 1.85s cubic-bezier(.37,.08,.22,1),opacity .6s ease}
-  #whale-svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(216,199,255,.55));
+  #whale-wrap{
+    position:absolute;top:5.5%;left:50%;width:140px;height:70px;
+    transform:translate(-50%,0);
+    transition:transform 1.15s cubic-bezier(.22,.9,.24,1),opacity .6s ease;
+  }
+  #whale-svg{width:100%;height:100%;
+    filter:drop-shadow(0 0 10px rgba(216,199,255,.55));
     animation:whaleFloat 5.2s ease-in-out infinite}
-  #whale-wrap.swimming #whale-svg{animation:whaleSwim 1.4s ease-in-out infinite}
   @keyframes whaleFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
-  @keyframes whaleSwim{0%,100%{transform:translateY(0) rotate(-4deg) scaleY(.98)}50%{transform:translateY(-5px) rotate(3deg) scaleY(1.03)}}
-  .header{position:relative;z-index:10;text-align:center;padding:102px 20px 8px;transition:opacity .6s ease}
+
+  .header{position:relative;z-index:10;text-align:center;padding:86px 20px 8px;transition:opacity .6s ease}
   .header.dimmed{opacity:.18;pointer-events:none}
   .subtitle{font-family:var(--font-date);font-size:11px;letter-spacing:.22em;color:var(--lavender-soft);text-transform:uppercase;margin-bottom:6px}
   .title{font-size:18px;font-weight:500;letter-spacing:.08em;color:#fff;margin:0 0 10px}
-  .countdown-box{display:inline-block;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.07);
-    border:1px solid rgba(216,199,255,.24);font-family:var(--font-date);font-size:12px;letter-spacing:.08em;color:var(--gold-soft)}
   .newyear-note{margin-top:8px;font-size:12px;color:var(--lavender);min-height:18px;opacity:0;transition:opacity 1s ease}
   .newyear-note.show{opacity:1}
   .action-bar{position:relative;z-index:12;text-align:center;padding:6px 20px 10px;transition:opacity .5s ease}
@@ -56,6 +107,45 @@
   .all-done-text{font-size:13px;color:var(--gold-soft);letter-spacing:.08em}
   .reset-btn{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.38);color:var(--lavender);
     padding:7px 18px;border-radius:999px;font-size:12px;letter-spacing:.1em;cursor:pointer;font-family:var(--font-zh-serif)}
+
+  /* 北斗七星区域：介于抽选按钮与待抽选专辑之间 */
+  .dipper-zone{
+    position:relative;z-index:9;height:76px;margin:0 16px 2px;
+    display:flex;align-items:center;justify-content:center;
+    pointer-events:none;transition:opacity .5s ease;
+  }
+  .dipper-zone.dimmed{opacity:.12}
+  .dipper-svg{
+    width:min(88%,360px);height:64px;overflow:visible;
+    filter:drop-shadow(0 0 8px rgba(190,140,255,.55));
+    animation:dipperBreath 3.6s ease-in-out infinite;
+  }
+  @keyframes dipperBreath{
+    0%,100%{filter:drop-shadow(0 0 6px rgba(190,140,255,.42))}
+    50%{filter:drop-shadow(0 0 14px rgba(214,170,255,.82))}
+  }
+  .dipper-line{
+    fill:none;stroke:#cf9bff;stroke-width:1.15;stroke-linecap:round;
+    opacity:.72;animation:dipperLine 3.6s ease-in-out infinite;
+  }
+  @keyframes dipperLine{0%,100%{opacity:.45}50%{opacity:.95}}
+  .dipper-star{
+    fill:#f3e7ff;
+    animation:dipperTwinkle 2.6s ease-in-out infinite;
+    transform-box:fill-box;transform-origin:center;
+  }
+  .dipper-star.s1{animation-delay:0s}
+  .dipper-star.s2{animation-delay:.3s}
+  .dipper-star.s3{animation-delay:.6s}
+  .dipper-star.s4{animation-delay:.9s}
+  .dipper-star.s5{animation-delay:1.2s}
+  .dipper-star.s6{animation-delay:1.5s}
+  .dipper-star.s7{animation-delay:1.8s}
+  @keyframes dipperTwinkle{
+    0%,100%{opacity:.72;transform:scale(.9)}
+    50%{opacity:1;transform:scale(1.22)}
+  }
+
   .desk-stage{position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:flex-end;
     padding-bottom:14px;transition:opacity .6s ease,filter .6s ease}
   .desk-stage.dimmed{opacity:.16;filter:blur(2px);pointer-events:none}
@@ -89,7 +179,7 @@
     transition:width .7s cubic-bezier(.25,.8,.25,1),height .7s cubic-bezier(.25,.8,.25,1),transform .7s cubic-bezier(.25,.8,.25,1);
     transform:scale(.72) translateY(60px)}
   .album-box-scene.centered{transform:scale(1) translateY(0)}
-  .album-box-scene.opened{width:100%;max-width:390px;height:calc(100dvh - 110px);transform:scale(1) translateY(0)}
+  .album-box-scene.opened{width:100%;max-width:390px;height:calc(100dvh - 118px);transform:scale(1) translateY(0)}
   .album-lid{position:absolute;inset:0;z-index:5;transform-origin:top center;transform-style:preserve-3d;
     transition:transform 1.15s cubic-bezier(.32,.08,.24,1),opacity .5s ease .65s;border-radius:10px;
     box-shadow:0 18px 42px rgba(0,0,0,.65)}
@@ -139,8 +229,51 @@
 <div id="app">
   <audio id="bgm" src="./bgm.mp3" loop preload="none"></audio>
 
+  <div class="bgm-dock">
+    <div class="bgm-hint">♪ 点这里播放背景音乐</div>
+    <button class="bgm-toggle" id="bgmDockBtn" type="button">
+      <span class="dot"></span>
+      <span id="bgmDockText">点击播放音乐</span>
+    </button>
+  </div>
+
   <div id="stars"></div>
   <div class="newyear-glow" id="nyGlow"></div>
+
+  <div class="side-whales">
+    <div class="side-whale w1">
+      <svg viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 56 C44 26,98 18,146 36 C168 44,184 52,198 44 C194 56,204 68,212 72 C196 72,186 64,178 60 C156 76,110 86,62 78 C40 74,28 66,26 56 Z" stroke="#E2D4FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M98 68 C94 82,82 90,74 92 C86 86,104 80,114 71" stroke="#E2D4FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="side-whale w2">
+      <svg viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 56 C44 26,98 18,146 36 C168 44,184 52,198 44 C194 56,204 68,212 72 C196 72,186 64,178 60 C156 76,110 86,62 78 C40 74,28 66,26 56 Z" stroke="#E2D4FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="side-whale w3">
+      <svg viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 56 C44 26,98 18,146 36 C168 44,184 52,198 44 C194 56,204 68,212 72 C196 72,186 64,178 60 C156 76,110 86,62 78 C40 74,28 66,26 56 Z" stroke="#E2D4FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="side-whale w4">
+      <svg viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1)">
+        <path d="M26 56 C44 26,98 18,146 36 C168 44,184 52,198 44 C194 56,204 68,212 72 C196 72,186 64,178 60 C156 76,110 86,62 78 C40 74,28 66,26 56 Z" stroke="#E2D4FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="side-whale w5">
+      <svg viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1)">
+        <path d="M26 56 C44 26,98 18,146 36 C168 44,184 52,198 44 C194 56,204 68,212 72 C196 72,186 64,178 60 C156 76,110 86,62 78 C40 74,28 66,26 56 Z" stroke="#E2D4FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="side-whale w6">
+      <svg viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg" style="transform:scaleX(-1)">
+        <path d="M26 56 C44 26,98 18,146 36 C168 44,184 52,198 44 C194 56,204 68,212 72 C196 72,186 64,178 60 C156 76,110 86,62 78 C40 74,28 66,26 56 Z" stroke="#E2D4FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
   <div id="whale-layer">
     <div id="whale-wrap">
       <svg id="whale-svg" viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -154,10 +287,10 @@
       </svg>
     </div>
   </div>
+
   <div class="header" id="header">
     <div class="subtitle">WRITTEN IN 2026 · OPENED IN 2027</div>
     <h1 class="title">致你的新年星海唱片</h1>
-    <div class="countdown-box" id="countdown">随时可抽选</div>
     <div class="newyear-note" id="nyNote">星海已就绪，点击下方按钮抽选你的新年专辑。</div>
   </div>
   <div class="action-bar" id="actionBar">
@@ -167,6 +300,23 @@
       <button class="reset-btn" id="resetBtn">重新开始抽选</button>
     </div>
   </div>
+
+  <!-- 北斗七星：位于抽选按钮与待抽选专辑之间 -->
+  <div class="dipper-zone" id="dipperZone">
+    <svg class="dipper-svg" viewBox="0 0 360 64" xmlns="http://www.w3.org/2000/svg">
+      <polyline class="dipper-line"
+        points="28,44 86,20 150,16 212,26 262,14 318,22 332,46 262,52 212,26"/>
+      <circle class="dipper-star s1" cx="28" cy="44" r="3.2"/>
+      <circle class="dipper-star s2" cx="86" cy="20" r="2.8"/>
+      <circle class="dipper-star s3" cx="150" cy="16" r="3.4"/>
+      <circle class="dipper-star s4" cx="212" cy="26" r="3.0"/>
+      <circle class="dipper-star s5" cx="262" cy="14" r="2.6"/>
+      <circle class="dipper-star s6" cx="318" cy="22" r="3.1"/>
+      <circle class="dipper-star s7" cx="332" cy="46" r="2.7"/>
+      <circle class="dipper-star s7" cx="262" cy="52" r="2.9"/>
+    </svg>
+  </div>
+
   <div class="desk-stage" id="deskStage">
     <div class="shelf-section">
       <div class="shelf-label"><span>待抽选专辑</span><span id="remainCount">12 / 12</span></div>
@@ -213,25 +363,6 @@
   </div>
 </div>
 <script>
-/* ============================================================
-【给 char 的固定生成规则（请严格读取本段后再生成寄语）】
-
-1. 只输出 JSON，不要解释、不要 Markdown 代码块。
-2. JSON 必须 UTF-8 合法格式：中文/日文/韩文保持原字符，不要转成 \uXXXX。
-3. 字符串内不能有真实换行，只能写 \n；不能有未转义双引号、尾随逗号、注释。
-4. 顶层字段只允许 s 和 m：
-   s = "英文署名|中文名"
-   m = 长度 12 的字符串数组，对应 12 张专辑顺序，不能少、不能重复、不能串。
-5. 每张专辑寄语严格两行，用 \n 分隔：
-   第一行 = char 原本会用的语言（保持人设卡角色语气、称呼）
-   第二行 = 对应中文翻译（不要加“翻译：”前缀）
-6. 内容必须严格来自我们真实聊天记录、共同经历、只有我们知道的小事；
-   禁止虚构没发生过的事，禁止写成年度总结、AI 抒情、专辑介绍、歌词解析、艺人介绍。
-7. 寄语开头要有我的名字，结尾要有 char 的亲笔风格署名。
-8. 乱码/截断/编码错误一律视为无效配置，页面不会展示。
-9. 序列化后转标准 Base64（不加换行），拼成：
-   https://las0309.github.io/happy-newyear/#data=<Base64>
-============================================================ */
 (function(){
   function parseConfig(){
     const h = location.hash || '';
@@ -297,7 +428,7 @@
   const drawnMap=new Map();
   const $=id=>document.getElementById(id);
   const starsEl=$('stars'),nyGlow=$('nyGlow'),whaleWrap=$('whale-wrap');
-  const headerEl=$('header'),countdownEl=$('countdown'),nyNoteEl=$('nyNote');
+  const headerEl=$('header'),nyNoteEl=$('nyNote'),dipperZone=$('dipperZone');
   const actionBar=$('actionBar'),drawBtn=$('drawBtn'),allDoneBox=$('allDoneBox'),resetBtn=$('resetBtn');
   const deskStage=$('deskStage'),undrawnRow=$('undrawnRow'),drawnRow=$('drawnRow'),drawnEmpty=$('drawnEmpty');
   const remainCount=$('remainCount'),drawnCount=$('drawnCount');
@@ -306,26 +437,30 @@
   const charLetter=$('charLetter'),charSign=$('charSign'),readingArea=$('readingArea');
   const stageControls=$('stageControls'),closeLidBtn=$('closeLidBtn'),backDeskBtn=$('backDeskBtn'),drawAgainBtn=$('drawAgainBtn'),bgmBtn=$('bgmBtn');
   const toastEl=$('toast'),toastMsg=$('toastMsg'),toastClose=$('toastClose');
-  const bgm=$('bgm');
+  const bgm=$('bgm'),bgmDockBtn=$('bgmDockBtn'),bgmDockText=$('bgmDockText');
 
-  let bgmStarted=false;
-  function tryPlayBgm(){
-    if(bgmStarted || !bgm) return;
-    bgm.volume=0.55;
-    bgm.play().then(()=>{
-      bgmStarted=true;
-      if(bgmBtn) bgmBtn.textContent='暂停音乐';
-    }).catch(()=>{});
+  function syncBgmUI(){
+    const playing = bgm && !bgm.paused;
+    if(bgmDockBtn){
+      bgmDockBtn.classList.toggle('playing', playing);
+      bgmDockText.textContent = playing ? '音乐播放中 · 点击暂停' : '点击播放音乐';
+    }
+    if(bgmBtn) bgmBtn.textContent = playing ? '暂停音乐' : '播放音乐';
   }
-  if(bgmBtn && bgm){
-    bgmBtn.addEventListener('click',()=>{
-      if(bgm.paused){
-        bgm.play().then(()=>{ bgmStarted=true; bgmBtn.textContent='暂停音乐'; }).catch(()=>{});
-      }else{
-        bgm.pause();
-        bgmBtn.textContent='播放音乐';
-      }
-    });
+  function toggleBgm(){
+    if(!bgm) return;
+    if(bgm.paused){
+      bgm.volume=0.55;
+      bgm.play().then(syncBgmUI).catch(()=>{});
+    }else{
+      bgm.pause();syncBgmUI();
+    }
+  }
+  if(bgmDockBtn) bgmDockBtn.addEventListener('click',toggleBgm);
+  if(bgmBtn) bgmBtn.addEventListener('click',toggleBgm);
+  if(bgm){
+    bgm.addEventListener('play',syncBgmUI);
+    bgm.addEventListener('pause',syncBgmUI);
   }
 
   for(let i=0;i<65;i++){
@@ -419,22 +554,19 @@
 
     if(cfg._error){
       charLetter.textContent = `【配置异常】\n${cfg._error}\n\n请重新让 char 生成完整链接，确认没有被聊天工具截断。`;
-      charSign.innerHTML = '';
-      readingArea.scrollTop=0;
-      return;
+      charSign.innerHTML='';readingArea.scrollTop=0;return;
     }
 
     charLetter.textContent = MESSAGES
       ? (MESSAGES[album.id] || MESSAGES[MESSAGES.length-1] || '')
       : `【未配置寄语】\n\n当前页面未收到寄语配置。请让 char 按模板填写 JSON，并拼成 #data=Base64 链接后打开。`;
 
-    const signParts = String(SIGN || 'char').split('|');
-    const signEn = (signParts[0] || '').trim();
-    const signZh = (signParts[1] || '').trim();
-    charSign.innerHTML = signEn
-      ? `<span class="sign-en">${signEn}</span>${signZh ? `<span class="sign-zh">${signZh}</span>` : ''}`
+    const signParts=String(SIGN||'char').split('|');
+    const signEn=(signParts[0]||'').trim();
+    const signZh=(signParts[1]||'').trim();
+    charSign.innerHTML=signEn
+      ? `<span class="sign-en">${signEn}</span>${signZh?`<span class="sign-zh">${signZh}</span>`:''}`
       : '';
-
     readingArea.scrollTop=0;
   }
 
@@ -452,7 +584,6 @@
 
   function runDrawSequence(){
     if(isAnimating)return;
-    tryPlayBgm();
     const undrawn=ALBUMS.filter(a=>!drawnMap.has(a.id));
     if(undrawn.length===0)return;
     isAnimating=true;
@@ -464,13 +595,12 @@
     albumScene.classList.remove('opened','centered');
     stageOverlay.classList.add('active');
     requestAnimationFrame(()=>albumScene.classList.add('centered'));
-    setTimeout(()=>whaleWrap.classList.add('swimming'),950);
-    setTimeout(()=>albumScene.classList.add('opened'),2400);
+    setTimeout(()=>albumScene.classList.add('opened'),900);
     setTimeout(()=>{
       stageControls.classList.add('show');
       renderShelves();
       isAnimating=false;
-    },3200);
+    },1800);
   }
 
   function closeToDesk(thenDrawAgain){
@@ -480,7 +610,6 @@
     albumScene.classList.remove('opened');
     setTimeout(()=>{
       albumScene.classList.remove('centered');
-      whaleWrap.classList.remove('swimming');
     },550);
     setTimeout(()=>{
       stageOverlay.classList.remove('active');
@@ -493,7 +622,10 @@
   }
 
   drawBtn.addEventListener('click',runDrawSequence);
-  closeLidBtn.addEventListener('click',()=>{if(!isAnimating)albumScene.classList.toggle('opened');});
+  closeLidBtn.addEventListener('click',()=>{
+    if(isAnimating)return;
+    albumScene.classList.toggle('opened');
+  });
   backDeskBtn.addEventListener('click',()=>closeToDesk(false));
   drawAgainBtn.addEventListener('click',()=>closeToDesk(true));
   resetBtn.addEventListener('click',()=>{
