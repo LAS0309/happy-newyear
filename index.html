@@ -89,7 +89,7 @@
     transition:width .7s cubic-bezier(.25,.8,.25,1),height .7s cubic-bezier(.25,.8,.25,1),transform .7s cubic-bezier(.25,.8,.25,1);
     transform:scale(.72) translateY(60px)}
   .album-box-scene.centered{transform:scale(1) translateY(0)}
-  .album-box-scene.opened{width:100%;max-width:390px;height:calc(100dvh - 96px);transform:scale(1) translateY(0)}
+  .album-box-scene.opened{width:100%;max-width:390px;height:calc(100dvh - 110px);transform:scale(1) translateY(0)}
   .album-lid{position:absolute;inset:0;z-index:5;transform-origin:top center;transform-style:preserve-3d;
     transition:transform 1.15s cubic-bezier(.32,.08,.24,1),opacity .5s ease .65s;border-radius:10px;
     box-shadow:0 18px 42px rgba(0,0,0,.65)}
@@ -117,7 +117,7 @@
   .char-sign{margin-top:18px;text-align:right;color:var(--lavender)}
   .char-sign .sign-en{display:block;font-family:var(--font-en-script);font-size:34px;line-height:1.15;letter-spacing:.02em;color:#f3e4c6}
   .char-sign .sign-zh{display:block;font-family:var(--font-zh-serif);font-size:13px;letter-spacing:.12em;color:var(--lavender-soft);margin-top:4px}
-  .stage-controls{margin-top:12px;display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;
+  .stage-controls{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;opacity:0;pointer-events:none;
     transition:opacity .4s ease}
   .stage-controls.show{opacity:1;pointer-events:auto}
   .ctrl-btn{appearance:none;background:rgba(255,255,255,.08);border:1px solid rgba(216,199,255,.3);
@@ -137,6 +137,8 @@
 </head>
 <body>
 <div id="app">
+  <audio id="bgm" src="./bgm.mp3" loop preload="none"></audio>
+
   <div id="stars"></div>
   <div class="newyear-glow" id="nyGlow"></div>
   <div id="whale-layer">
@@ -202,6 +204,7 @@
       <button class="ctrl-btn" id="closeLidBtn">合上专辑</button>
       <button class="ctrl-btn" id="backDeskBtn">返回桌面</button>
       <button class="ctrl-btn primary" id="drawAgainBtn">再次抽选</button>
+      <button class="ctrl-btn" id="bgmBtn">播放音乐</button>
     </div>
   </div>
   <div id="toast">
@@ -301,8 +304,29 @@
   const stageOverlay=$('stage-overlay'),albumScene=$('albumScene'),lidFront=$('lidFront');
   const discWrap=$('discWrap'),discTitle=$('discTitle'),lyricText=$('lyricText'),lyricSource=$('lyricSource');
   const charLetter=$('charLetter'),charSign=$('charSign'),readingArea=$('readingArea');
-  const stageControls=$('stageControls'),closeLidBtn=$('closeLidBtn'),backDeskBtn=$('backDeskBtn'),drawAgainBtn=$('drawAgainBtn');
+  const stageControls=$('stageControls'),closeLidBtn=$('closeLidBtn'),backDeskBtn=$('backDeskBtn'),drawAgainBtn=$('drawAgainBtn'),bgmBtn=$('bgmBtn');
   const toastEl=$('toast'),toastMsg=$('toastMsg'),toastClose=$('toastClose');
+  const bgm=$('bgm');
+
+  let bgmStarted=false;
+  function tryPlayBgm(){
+    if(bgmStarted || !bgm) return;
+    bgm.volume=0.55;
+    bgm.play().then(()=>{
+      bgmStarted=true;
+      if(bgmBtn) bgmBtn.textContent='暂停音乐';
+    }).catch(()=>{});
+  }
+  if(bgmBtn && bgm){
+    bgmBtn.addEventListener('click',()=>{
+      if(bgm.paused){
+        bgm.play().then(()=>{ bgmStarted=true; bgmBtn.textContent='暂停音乐'; }).catch(()=>{});
+      }else{
+        bgm.pause();
+        bgmBtn.textContent='播放音乐';
+      }
+    });
+  }
 
   for(let i=0;i<65;i++){
     const s=document.createElement('div');s.className='star';
@@ -428,6 +452,7 @@
 
   function runDrawSequence(){
     if(isAnimating)return;
+    tryPlayBgm();
     const undrawn=ALBUMS.filter(a=>!drawnMap.has(a.id));
     if(undrawn.length===0)return;
     isAnimating=true;
