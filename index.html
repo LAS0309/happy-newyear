@@ -5,15 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Written in 2026 · Opened in 2027</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@300;400;500&display=swap');
+
   :root{
     --sky-top:#120d21;--sky-mid:#23193b;--sky-bot:#3a2a5e;
     --lavender:#d8c7ff;--lavender-soft:rgba(216,199,255,.72);
     --gold-soft:#f3e4c6;--card-bg:rgba(25,19,41,.94);
+    --font-en-script:"Great Vibes","Snell Roundhand","Apple Chancery",cursive;
+    --font-zh-serif:"Noto Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+    --font-date:Georgia,"Times New Roman",serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;
     background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 48%,var(--sky-bot) 100%);
-    color:#f3eefc;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Songti SC","STSong",serif}
+    color:#f3eefc;font-family:var(--font-zh-serif)}
   #app{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;
     display:flex;flex-direction:column;justify-content:space-between}
   #stars{position:absolute;inset:0;pointer-events:none;z-index:1}
@@ -33,25 +38,24 @@
   @keyframes whaleSwim{0%,100%{transform:translateY(0) rotate(-4deg) scaleY(.98)}50%{transform:translateY(-5px) rotate(3deg) scaleY(1.03)}}
   .header{position:relative;z-index:10;text-align:center;padding:102px 20px 8px;transition:opacity .6s ease}
   .header.dimmed{opacity:.18;pointer-events:none}
-  .subtitle{font-size:11px;letter-spacing:.22em;color:var(--lavender-soft);text-transform:uppercase;margin-bottom:6px}
+  .subtitle{font-family:var(--font-date);font-size:11px;letter-spacing:.22em;color:var(--lavender-soft);text-transform:uppercase;margin-bottom:6px}
   .title{font-size:18px;font-weight:500;letter-spacing:.08em;color:#fff;margin:0 0 10px}
   .countdown-box{display:inline-block;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.07);
-    border:1px solid rgba(216,199,255,.24);font-size:12px;letter-spacing:.08em;color:var(--gold-soft)}
+    border:1px solid rgba(216,199,255,.24);font-family:var(--font-date);font-size:12px;letter-spacing:.08em;color:var(--gold-soft)}
   .newyear-note{margin-top:8px;font-size:12px;color:var(--lavender);min-height:18px;opacity:0;transition:opacity 1s ease}
   .newyear-note.show{opacity:1}
   .action-bar{position:relative;z-index:12;text-align:center;padding:6px 20px 10px;transition:opacity .5s ease}
   .action-bar.dimmed{opacity:.15;pointer-events:none}
   .draw-btn{appearance:none;border:1px solid rgba(216,199,255,.45);
     background:linear-gradient(135deg,rgba(167,139,250,.26),rgba(99,70,175,.34));
-    color:#fff;font-family:inherit;font-size:14px;letter-spacing:.12em;padding:11px 26px;border-radius:999px;
+    color:#fff;font-family:var(--font-zh-serif);font-size:14px;letter-spacing:.12em;padding:11px 26px;border-radius:999px;
     cursor:pointer;box-shadow:0 6px 20px rgba(10,6,24,.35);transition:transform .2s ease,opacity .3s ease}
   .draw-btn:active{transform:scale(.97)}
-  .draw-btn.locked{opacity:.72;border-color:rgba(216,199,255,.25)}
   .all-done-box{display:none;flex-direction:column;align-items:center;gap:8px}
   .all-done-box.show{display:flex}
   .all-done-text{font-size:13px;color:var(--gold-soft);letter-spacing:.08em}
   .reset-btn{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.38);color:var(--lavender);
-    padding:7px 18px;border-radius:999px;font-size:12px;letter-spacing:.1em;cursor:pointer;font-family:inherit}
+    padding:7px 18px;border-radius:999px;font-size:12px;letter-spacing:.1em;cursor:pointer;font-family:var(--font-zh-serif)}
   .desk-stage{position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:flex-end;
     padding-bottom:14px;transition:opacity .6s ease,filter .6s ease}
   .desk-stage.dimmed{opacity:.16;filter:blur(2px);pointer-events:none}
@@ -104,18 +108,20 @@
   .disc-wrap{width:118px;height:118px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.55);
     animation:spinDisc 18s linear infinite}
   @keyframes spinDisc{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-  .disc-album-title{margin-top:8px;font-size:12px;letter-spacing:.12em;color:var(--lavender);text-align:center}
+  .disc-album-title{margin-top:8px;font-family:var(--font-date);font-size:12px;letter-spacing:.12em;color:var(--lavender);text-align:center}
   .reading-area{flex:1;overflow-y:auto;padding:18px 20px 26px;-webkit-overflow-scrolling:touch}
   .lyric-block{margin-bottom:20px;padding-bottom:16px;border-bottom:1px dashed rgba(216,199,255,.2)}
-  .lyric-text{font-style:italic;font-size:15px;line-height:1.8;color:var(--gold-soft);margin:0 0 8px}
+  .lyric-text{font-family:var(--font-zh-serif);font-style:italic;font-size:15px;line-height:1.8;color:var(--gold-soft);margin:0 0 8px}
   .lyric-source{font-size:12px;color:var(--lavender-soft);text-align:right}
-  .char-letter{font-size:15px;line-height:1.95;color:#f4effd;white-space:pre-line;letter-spacing:.03em}
-  .char-sign{margin-top:18px;text-align:right;font-size:13px;color:var(--lavender);letter-spacing:.1em}
+  .char-letter{font-family:var(--font-zh-serif);font-size:15px;line-height:1.95;color:#f4effd;white-space:pre-line;letter-spacing:.03em}
+  .char-sign{margin-top:18px;text-align:right;color:var(--lavender)}
+  .char-sign .sign-en{display:block;font-family:var(--font-en-script);font-size:34px;line-height:1.15;letter-spacing:.02em;color:#f3e4c6}
+  .char-sign .sign-zh{display:block;font-family:var(--font-zh-serif);font-size:13px;letter-spacing:.12em;color:var(--lavender-soft);margin-top:4px}
   .stage-controls{margin-top:12px;display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;
     transition:opacity .4s ease}
   .stage-controls.show{opacity:1;pointer-events:auto}
   .ctrl-btn{appearance:none;background:rgba(255,255,255,.08);border:1px solid rgba(216,199,255,.3);
-    color:#f3eefc;font-family:inherit;font-size:12px;letter-spacing:.08em;padding:8px 14px;
+    color:#f3eefc;font-family:var(--font-zh-serif);font-size:12px;letter-spacing:.08em;padding:8px 14px;
     border-radius:999px;cursor:pointer}
   .ctrl-btn.primary{background:rgba(167,139,250,.28);border-color:rgba(216,199,255,.55)}
   #toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);
@@ -126,7 +132,7 @@
   #toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
   .toast-msg{font-size:14px;line-height:1.85;color:#f4effd;margin-bottom:14px}
   .toast-close{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.4);
-    color:var(--lavender);padding:6px 20px;border-radius:999px;font-size:12px;cursor:pointer;font-family:inherit}
+    color:var(--lavender);padding:6px 20px;border-radius:999px;font-size:12px;cursor:pointer;font-family:var(--font-zh-serif)}
 </style>
 </head>
 <body>
@@ -188,7 +194,7 @@
             <div class="lyric-source" id="lyricSource"></div>
           </div>
           <div class="char-letter" id="charLetter"></div>
-          <div class="char-sign" id="charSign">—— char</div>
+          <div class="char-sign" id="charSign"></div>
         </div>
       </div>
     </div>
@@ -204,19 +210,54 @@
   </div>
 </div>
 <script>
+/* ============================================================
+【给 char 的固定生成规则（请严格读取本段后再生成寄语）】
+
+1. 只输出 JSON，不要解释、不要 Markdown 代码块。
+2. JSON 必须 UTF-8 合法格式：中文/日文/韩文保持原字符，不要转成 \uXXXX。
+3. 字符串内不能有真实换行，只能写 \n；不能有未转义双引号、尾随逗号、注释。
+4. 顶层字段只允许 s 和 m：
+   s = "英文署名|中文名"
+   m = 长度 12 的字符串数组，对应 12 张专辑顺序，不能少、不能重复、不能串。
+5. 每张专辑寄语严格两行，用 \n 分隔：
+   第一行 = char 原本会用的语言（保持人设卡角色语气、称呼）
+   第二行 = 对应中文翻译（不要加“翻译：”前缀）
+6. 内容必须严格来自我们真实聊天记录、共同经历、只有我们知道的小事；
+   禁止虚构没发生过的事，禁止写成年度总结、AI 抒情、专辑介绍、歌词解析、艺人介绍。
+7. 寄语开头要有我的名字，结尾要有 char 的亲笔风格署名。
+8. 乱码/截断/编码错误一律视为无效配置，页面不会展示。
+9. 序列化后转标准 Base64（不加换行），拼成：
+   https://las0309.github.io/happy-newyear/#data=<Base64>
+============================================================ */
 (function(){
   function parseConfig(){
     const h = location.hash || '';
+    const bad = (msg) => ({ _error: msg });
     try{
-      if(h.startsWith('#json=')) return JSON.parse(decodeURIComponent(h.slice(6)));
-      if(h.startsWith('#data=')){
-        const bin = atob(h.slice(6).replace(/-/g,'+').replace(/_/g,'/'));
+      let obj = null;
+      if(h.startsWith('#json=')){
+        obj = JSON.parse(decodeURIComponent(h.slice(6)));
+      }else if(h.startsWith('#data=')){
+        const raw = h.slice(6).replace(/-/g,'+').replace(/_/g,'/');
+        const bin = atob(raw);
         const bytes = new Uint8Array(bin.length);
         for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+        const json = new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+        obj = JSON.parse(json);
+      }else{
+        return null;
       }
-    }catch(e){}
-    return null;
+      if(!obj || typeof obj !== 'object') return bad('配置不是对象');
+      if(typeof obj.s !== 'string' || !obj.s.trim()) return bad('缺少署名 s');
+      if(!Array.isArray(obj.m) || obj.m.length !== 12) return bad('寄语 m 必须正好 12 条');
+      for(let i=0;i<12;i++){
+        if(typeof obj.m[i] !== 'string' || !obj.m[i].trim()) return bad('第 '+(i+1)+' 条寄语为空');
+        if(/[\uFFFD]/.test(obj.m[i])) return bad('第 '+(i+1)+' 条寄语含乱码字符');
+      }
+      return obj;
+    }catch(e){
+      return bad('链接配置解码失败：可能是链接被截断或 Base64 损坏');
+    }
   }
   const cfg = parseConfig() || {};
   const SIGN = cfg.s || 'char';
@@ -351,10 +392,25 @@
     discTitle.textContent=`${album.name} (${album.year})`;
     lyricText.textContent=lyricObj.text;
     lyricSource.textContent=`—《${lyricObj.song}》｜《${album.name}》· BTS`;
+
+    if(cfg._error){
+      charLetter.textContent = `【配置异常】\n${cfg._error}\n\n请重新让 char 生成完整链接，确认没有被聊天工具截断。`;
+      charSign.innerHTML = '';
+      readingArea.scrollTop=0;
+      return;
+    }
+
     charLetter.textContent = MESSAGES
       ? (MESSAGES[album.id] || MESSAGES[MESSAGES.length-1] || '')
       : `【未配置寄语】\n\n当前页面未收到寄语配置。请让 char 按模板填写 JSON，并拼成 #data=Base64 链接后打开。`;
-    charSign.textContent=`—— ${SIGN}`;
+
+    const signParts = String(SIGN || 'char').split('|');
+    const signEn = (signParts[0] || '').trim();
+    const signZh = (signParts[1] || '').trim();
+    charSign.innerHTML = signEn
+      ? `<span class="sign-en">${signEn}</span>${signZh ? `<span class="sign-zh">${signZh}</span>` : ''}`
+      : '';
+
     readingArea.scrollTop=0;
   }
 
