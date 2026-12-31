@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Written in 2026 · Opened in 2027</title>
+<style>
+  :root{
+    --sky-top:#120d21;--sky-mid:#23193b;--sky-bot:#3a2a5e;
+    --lavender:#d8c7ff;--lavender-soft:rgba(216,199,255,.72);
+    --gold-soft:#f3e4c6;--card-bg:rgba(25,19,41,.94);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 48%,var(--sky-bot) 100%);
+    color:#f3eefc;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Songti SC","STSong",serif}
+  #app{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-between}
+  #stars{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .star{position:absolute;border-radius:50%;background:#fff;opacity:.4;animation:twinkle var(--dur,4s) ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.9)}50%{opacity:.95;transform:scale(1.2)}}
+  .newyear-glow{position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(circle at 50% 28%,rgba(216,199,255,.22),transparent 65%);
+    opacity:0;transition:opacity 1.8s ease}
+  .newyear-glow.active{opacity:1}
+  #whale-layer{position:absolute;inset:0;pointer-events:none;z-index:30}
+  #whale-wrap{position:absolute;top:5.5%;left:50%;width:156px;height:78px;transform:translate(-50%,0);
+    transition:transform 1.85s cubic-bezier(.37,.08,.22,1),opacity .6s ease}
+  #whale-svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(216,199,255,.55));
+    animation:whaleFloat 5.2s ease-in-out infinite}
+  #whale-wrap.swimming #whale-svg{animation:whaleSwim 1.4s ease-in-out infinite}
+  @keyframes whaleFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+  @keyframes whaleSwim{0%,100%{transform:translateY(0) rotate(-4deg) scaleY(.98)}50%{transform:translateY(-5px) rotate(3deg) scaleY(1.03)}}
+  .header{position:relative;z-index:10;text-align:center;padding:102px 20px 8px;transition:opacity .6s ease}
+  .header.dimmed{opacity:.18;pointer-events:none}
+  .subtitle{font-size:11px;letter-spacing:.22em;color:var(--lavender-soft);text-transform:uppercase;margin-bottom:6px}
+  .title{font-size:18px;font-weight:500;letter-spacing:.08em;color:#fff;margin:0 0 10px}
+  .countdown-box{display:inline-block;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.07);
+    border:1px solid rgba(216,199,255,.24);font-size:12px;letter-spacing:.08em;color:var(--gold-soft)}
+  .newyear-note{margin-top:8px;font-size:12px;color:var(--lavender);min-height:18px;opacity:0;transition:opacity 1s ease}
+  .newyear-note.show{opacity:1}
+  .action-bar{position:relative;z-index:12;text-align:center;padding:6px 20px 10px;transition:opacity .5s ease}
+  .action-bar.dimmed{opacity:.15;pointer-events:none}
+  .draw-btn{appearance:none;border:1px solid rgba(216,199,255,.45);
+    background:linear-gradient(135deg,rgba(167,139,250,.26),rgba(99,70,175,.34));
+    color:#fff;font-family:inherit;font-size:14px;letter-spacing:.12em;padding:11px 26px;border-radius:999px;
+    cursor:pointer;box-shadow:0 6px 20px rgba(10,6,24,.35);transition:transform .2s ease,opacity .3s ease}
+  .draw-btn:active{transform:scale(.97)}
+  .draw-btn.locked{opacity:.72;border-color:rgba(216,199,255,.25)}
+  .all-done-box{display:none;flex-direction:column;align-items:center;gap:8px}
+  .all-done-box.show{display:flex}
+  .all-done-text{font-size:13px;color:var(--gold-soft);letter-spacing:.08em}
+  .reset-btn{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.38);color:var(--lavender);
+    padding:7px 18px;border-radius:999px;font-size:12px;letter-spacing:.1em;cursor:pointer;font-family:inherit}
+  .desk-stage{position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:flex-end;
+    padding-bottom:14px;transition:opacity .6s ease,filter .6s ease}
+  .desk-stage.dimmed{opacity:.16;filter:blur(2px);pointer-events:none}
+  .shelf-section{padding:0 14px;margin-bottom:10px}
+  .shelf-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;
+    color:var(--lavender-soft);letter-spacing:.12em;margin-bottom:8px;padding:0 4px}
+  .album-row{display:flex;gap:12px;overflow-x:auto;padding:8px 6px 14px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .album-row::-webkit-scrollbar{display:none}
+  .shelf-plank{height:10px;border-radius:4px;background:linear-gradient(180deg,#32264a 0%,#191226 100%);
+    box-shadow:0 6px 16px rgba(0,0,0,.55);margin-top:-6px}
+  .album-tile{flex:0 0 auto;width:76px;scroll-snap-align:center;display:flex;flex-direction:column;
+    align-items:center;cursor:pointer}
+  .album-cover-mini{width:74px;height:96px;border-radius:5px;overflow:hidden;
+    box-shadow:-3px 6px 14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12);background:#221b36}
+  .album-cover-mini svg{width:100%;height:100%;display:block}
+  .album-name-mini{margin-top:6px;font-size:10px;color:rgba(243,238,252,.82);text-align:center;
+    width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drawn-section{padding:8px 14px 4px;
+    background:linear-gradient(180deg,rgba(16,11,28,.45),rgba(12,8,22,.78));
+    border-top:1px solid rgba(216,199,255,.14)}
+  .drawn-empty{font-size:11px;color:rgba(216,199,255,.42);padding:16px 6px;text-align:center;letter-spacing:.08em}
+  .album-tile.drawn-tile{width:60px}
+  .album-tile.drawn-tile .album-cover-mini{width:56px;height:72px;
+    box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 0 1px rgba(243,228,198,.32)}
+  .album-tile.drawn-tile .album-name-mini{width:60px;font-size:9px;color:var(--gold-soft)}
+  #stage-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;pointer-events:none;opacity:0;transition:opacity .55s ease;padding:18px 18px 16px}
+  #stage-overlay.active{opacity:1;pointer-events:auto}
+  .album-box-scene{position:relative;width:230px;height:295px;perspective:1200px;
+    transition:width .7s cubic-bezier(.25,.8,.25,1),height .7s cubic-bezier(.25,.8,.25,1),transform .7s cubic-bezier(.25,.8,.25,1);
+    transform:scale(.72) translateY(60px)}
+  .album-box-scene.centered{transform:scale(1) translateY(0)}
+  .album-box-scene.opened{width:100%;max-width:390px;height:calc(100dvh - 96px);transform:scale(1) translateY(0)}
+  .album-lid{position:absolute;inset:0;z-index:5;transform-origin:top center;transform-style:preserve-3d;
+    transition:transform 1.15s cubic-bezier(.32,.08,.24,1),opacity .5s ease .65s;border-radius:10px;
+    box-shadow:0 18px 42px rgba(0,0,0,.65)}
+  .album-box-scene.opened .album-lid{transform:rotateX(172deg);opacity:0;pointer-events:none}
+  .lid-front,.lid-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;overflow:hidden}
+  .lid-front{background:#231b38;border:1px solid rgba(255,255,255,.16)}
+  .lid-front svg{width:100%;height:100%;display:block}
+  .lid-back{background:linear-gradient(180deg,#1b142d,#261d3e);transform:rotateX(180deg)}
+  .album-interior{position:absolute;inset:0;z-index:2;background:var(--card-bg);
+    border:1px solid rgba(216,199,255,.24);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.6);
+    display:flex;flex-direction:column;overflow:hidden;opacity:0;transition:opacity .7s ease .35s}
+  .album-box-scene.opened .album-interior{opacity:1}
+  .disc-tray{flex:0 0 auto;padding:18px 16px 12px;
+    background:radial-gradient(circle at 50% 50%,rgba(216,199,255,.12),transparent 70%);
+    border-bottom:1px solid rgba(216,199,255,.14);display:flex;flex-direction:column;align-items:center}
+  .disc-wrap{width:118px;height:118px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.55);
+    animation:spinDisc 18s linear infinite}
+  @keyframes spinDisc{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .disc-album-title{margin-top:8px;font-size:12px;letter-spacing:.12em;color:var(--lavender);text-align:center}
+  .reading-area{flex:1;overflow-y:auto;padding:18px 20px 26px;-webkit-overflow-scrolling:touch}
+  .lyric-block{margin-bottom:20px;padding-bottom:16px;border-bottom:1px dashed rgba(216,199,255,.2)}
+  .lyric-text{font-style:italic;font-size:15px;line-height:1.8;color:var(--gold-soft);margin:0 0 8px}
+  .lyric-source{font-size:12px;color:var(--lavender-soft);text-align:right}
+  .char-letter{font-size:15px;line-height:1.95;color:#f4effd;white-space:pre-line;letter-spacing:.03em}
+  .char-sign{margin-top:18px;text-align:right;font-size:13px;color:var(--lavender);letter-spacing:.1em}
+  .stage-controls{margin-top:12px;display:flex;gap:10px;justify-content:center;opacity:0;pointer-events:none;
+    transition:opacity .4s ease}
+  .stage-controls.show{opacity:1;pointer-events:auto}
+  .ctrl-btn{appearance:none;background:rgba(255,255,255,.08);border:1px solid rgba(216,199,255,.3);
+    color:#f3eefc;font-family:inherit;font-size:12px;letter-spacing:.08em;padding:8px 14px;
+    border-radius:999px;cursor:pointer}
+  .ctrl-btn.primary{background:rgba(167,139,250,.28);border-color:rgba(216,199,255,.55)}
+  #toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);
+    width:82%;max-width:340px;z-index:50;background:rgba(22,16,38,.96);
+    border:1px solid rgba(216,199,255,.35);border-radius:14px;padding:20px 18px;text-align:center;
+    box-shadow:0 18px 42px rgba(0,0,0,.65);opacity:0;pointer-events:none;
+    transition:opacity .3s ease,transform .3s ease}
+  #toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .toast-msg{font-size:14px;line-height:1.85;color:#f4effd;margin-bottom:14px}
+  .toast-close{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.4);
+    color:var(--lavender);padding:6px 20px;border-radius:999px;font-size:12px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stars"></div>
+  <div class="newyear-glow" id="nyGlow"></div>
+  <div id="whale-layer">
+    <div id="whale-wrap">
+      <svg id="whale-svg" viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 56 C44 26,98 18,146 36 C168 44,184 52,198 44 C194 56,204 68,212 72 C196 72,186 64,178 60 C156 76,110 86,62 78 C40 74,28 66,26 56 Z"
+              stroke="#E2D4FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M44 72 C62 70,86 68,112 74" stroke="#E2D4FF" stroke-width="1.1" stroke-opacity=".7" stroke-linecap="round"/>
+        <path d="M98 68 C94 82,82 90,74 92 C86 86,104 80,114 71" stroke="#E2D4FF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="52" cy="54" r="2" fill="#E2D4FF"/>
+        <circle cx="134" cy="24" r="1.2" fill="#F3E4C6"/>
+        <circle cx="162" cy="18" r=".9" fill="#E2D4FF"/>
+      </svg>
+    </div>
+  </div>
+  <div class="header" id="header">
+    <div class="subtitle">WRITTEN IN 2026 · OPENED IN 2027</div>
+    <h1 class="title">致你的新年星海唱片</h1>
+    <div class="countdown-box" id="countdown">随时可抽选</div>
+    <div class="newyear-note" id="nyNote">星海已就绪，点击下方按钮抽选你的新年专辑。</div>
+  </div>
+  <div class="action-bar" id="actionBar">
+    <button class="draw-btn" id="drawBtn">抽选我的新年专辑</button>
+    <div class="all-done-box" id="allDoneBox">
+      <div class="all-done-text">十二份唱片均已开启</div>
+      <button class="reset-btn" id="resetBtn">重新开始抽选</button>
+    </div>
+  </div>
+  <div class="desk-stage" id="deskStage">
+    <div class="shelf-section">
+      <div class="shelf-label"><span>待抽选专辑</span><span id="remainCount">12 / 12</span></div>
+      <div class="album-row" id="undrawnRow"></div>
+      <div class="shelf-plank"></div>
+    </div>
+    <div class="drawn-section">
+      <div class="shelf-label"><span>已抽选 · 可随时重读</span><span id="drawnCount">0 / 12</span></div>
+      <div class="album-row" id="drawnRow"></div>
+      <div class="drawn-empty" id="drawnEmpty">尚未开启的留声，会静静陈列在此处</div>
+    </div>
+  </div>
+  <div id="stage-overlay">
+    <div class="album-box-scene" id="albumScene">
+      <div class="album-lid" id="albumLid">
+        <div class="lid-front" id="lidFront"></div>
+        <div class="lid-back"></div>
+      </div>
+      <div class="album-interior">
+        <div class="disc-tray">
+          <div class="disc-wrap" id="discWrap"></div>
+          <div class="disc-album-title" id="discTitle"></div>
+        </div>
+        <div class="reading-area" id="readingArea">
+          <div class="lyric-block">
+            <p class="lyric-text" id="lyricText"></p>
+            <div class="lyric-source" id="lyricSource"></div>
+          </div>
+          <div class="char-letter" id="charLetter"></div>
+          <div class="char-sign" id="charSign">—— char</div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-controls" id="stageControls">
+      <button class="ctrl-btn" id="closeLidBtn">合上专辑</button>
+      <button class="ctrl-btn" id="backDeskBtn">返回桌面</button>
+      <button class="ctrl-btn primary" id="drawAgainBtn">再次抽选</button>
+    </div>
+  </div>
+  <div id="toast">
+    <div class="toast-msg" id="toastMsg"></div>
+    <button class="toast-close" id="toastClose">知道了</button>
+  </div>
+</div>
+<script>
+(function(){
+  function parseConfig(){
+    const h = location.hash || '';
+    try{
+      if(h.startsWith('#json=')) return JSON.parse(decodeURIComponent(h.slice(6)));
+      if(h.startsWith('#data=')){
+        const bin = atob(h.slice(6).replace(/-/g,'+').replace(/_/g,'/'));
+        const bytes = new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      }
+    }catch(e){}
+    return null;
+  }
+  const cfg = parseConfig() || {};
+  const SIGN = cfg.s || 'char';
+  const MESSAGES = (Array.isArray(cfg.m) && cfg.m.length) ? cfg.m : null;
+
+  const ALBUMS = [
+    {id:0,name:"2 COOL 4 SKOOL",year:"2013",c1:"#181818",c2:"#332a1d",accent:"#d4af37",motif:"lines",
+      lyrics:[{text:"“你想要的是什么，你的梦想是什么。”",song:"No More Dream"}]},
+    {id:1,name:"O!RUL8,2?",year:"2013",c1:"#f2f0f5",c2:"#dcd6e8",accent:"#c83228",motif:"rings",
+      lyrics:[{text:"“不要活在别人的梦想里。”",song:"N.O"}]},
+    {id:2,name:"Skool Luv Affair",year:"2014",c1:"#2a1622",c2:"#4a1f32",accent:"#e8a0b8",motif:"heart",
+      lyrics:[{text:"“哪怕只有一天，我也想牵着你的手一起走。”",song:"하루만 (Just One Day)"}]},
+    {id:3,name:"DARK & WILD",year:"2014",c1:"#141418",c2:"#2a1b24",accent:"#c94a4a",motif:"slash",
+      lyrics:[{text:"“一切都结束了，但我依然无法放手。”",song:"Let Me Know"}]},
+    {id:4,name:"花样年华 pt.1",year:"2015",c1:"#f6d6de",c2:"#e8b4c4",accent:"#8c4a5e",motif:"petal",
+      lyrics:[{text:"“请紧紧抱住我，不要放开我的手。”",song:"잡아줘 (Hold Me Tight)"}]},
+    {id:5,name:"花样年华 pt.2",year:"2015",c1:"#1e3a5f",c2:"#3b6998",accent:"#d8e6f5",motif:"wave",
+      lyrics:[{text:"“在这片广阔的大海里，我是一只发出52赫兹频率的鲸鱼。”",song:"Whalien 52"}]},
+    {id:6,name:"WINGS",year:"2016",c1:"#16161a",c2:"#26262e",accent:"#d8d8e2",motif:"circles",
+      lyrics:[{text:"“没关系的，数到三就忘掉吧，抹去悲伤的记忆，牵起我的手笑吧。”",song:"둘! 셋! (2! 3!)"}]},
+    {id:7,name:"LOVE YOURSELF 承 'Her'",year:"2017",c1:"#e9e2f8",c2:"#d2e5f5",accent:"#7b68a6",motif:"ribbon",
+      lyrics:[{text:"“这一切都不是偶然，全宇宙都在为我们转动。”",song:"Serendipity"}]},
+    {id:8,name:"LOVE YOURSELF 轉 'Tear'",year:"2018",c1:"#151520",c2:"#22243a",accent:"#a8b4d8",motif:"ribbon",
+      lyrics:[{text:"“你给了我最好的自己，所以我也会给你最好的我。”",song:"Magic Shop"}]},
+    {id:9,name:"LOVE YOURSELF 結 'Answer'",year:"2018",c1:"#f3dce8",c2:"#d8dcf8",accent:"#8c6ba8",motif:"heart",
+      lyrics:[{text:"“在这世上我最该爱的人，是闪闪发光的、珍贵的我自己。”",song:"Epiphany"}]},
+    {id:10,name:"MAP OF THE SOUL : 7",year:"2020",c1:"#eef2f8",c2:"#d6e0f0",accent:"#3b5998",motif:"seven",
+      lyrics:[{text:"“当分针与时针重合，世界会短暂屏住呼吸，你会幸福的。”",song:"00:00 (Zero O'Clock)"}]},
+    {id:11,name:"BE",year:"2020",c1:"#f5f4f0",c2:"#e6e4dc",accent:"#222222",motif:"minimal",
+      lyrics:[{text:"“就像森林里的回声，明天终会如常到来，生活仍在继续。”",song:"Life Goes On"}]}
+  ];
+
+  let isAnimating=false;
+  const drawnMap=new Map();
+  const $=id=>document.getElementById(id);
+  const starsEl=$('stars'),nyGlow=$('nyGlow'),whaleWrap=$('whale-wrap');
+  const headerEl=$('header'),countdownEl=$('countdown'),nyNoteEl=$('nyNote');
+  const actionBar=$('actionBar'),drawBtn=$('drawBtn'),allDoneBox=$('allDoneBox'),resetBtn=$('resetBtn');
+  const deskStage=$('deskStage'),undrawnRow=$('undrawnRow'),drawnRow=$('drawnRow'),drawnEmpty=$('drawnEmpty');
+  const remainCount=$('remainCount'),drawnCount=$('drawnCount');
+  const stageOverlay=$('stage-overlay'),albumScene=$('albumScene'),lidFront=$('lidFront');
+  const discWrap=$('discWrap'),discTitle=$('discTitle'),lyricText=$('lyricText'),lyricSource=$('lyricSource');
+  const charLetter=$('charLetter'),charSign=$('charSign'),readingArea=$('readingArea');
+  const stageControls=$('stageControls'),closeLidBtn=$('closeLidBtn'),backDeskBtn=$('backDeskBtn'),drawAgainBtn=$('drawAgainBtn');
+  const toastEl=$('toast'),toastMsg=$('toastMsg'),toastClose=$('toastClose');
+
+  for(let i=0;i<65;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=(Math.random()*2.2+.8).toFixed(1);
+    s.style.width=sz+'px';s.style.height=sz+'px';
+    s.style.left=(Math.random()*100).toFixed(1)+'%';
+    s.style.top=(Math.random()*68).toFixed(1)+'%';
+    s.style.setProperty('--dur',(Math.random()*3.5+2.5).toFixed(1)+'s');
+    starsEl.appendChild(s);
+  }
+
+  function makeCoverSVG(a){
+    const isLight=['#f2f0f5','#f6d6de','#e9e2f8','#f3dce8','#eef2f8','#f5f4f0'].includes(a.c1);
+    const txtColor=isLight?'#2c2238':'#f4effd';
+    let art='';
+    if(a.motif==='lines'){art=`<line x1="20" y1="30" x2="180" y2="30" stroke="${a.accent}" stroke-width="2" opacity=".6"/><line x1="20" y1="170" x2="180" y2="170" stroke="${a.accent}" stroke-width="2" opacity=".6"/>`;}
+    else if(a.motif==='rings'||a.motif==='circles'){art=`<circle cx="70" cy="80" r="28" stroke="${a.accent}" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="130" cy="80" r="28" stroke="${a.accent}" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="70" cy="135" r="28" stroke="${a.accent}" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="130" cy="135" r="28" stroke="${a.accent}" stroke-width="1.5" fill="none" opacity=".7"/>`;}
+    else if(a.motif==='heart'){art=`<path d="M100 148 C60 116,42 86,62 66 C76 52,94 62,100 76 C106 62,124 52,138 66 C158 86,140 116,100 148 Z" stroke="${a.accent}" stroke-width="1.8" fill="none" opacity=".8"/>`;}
+    else if(a.motif==='wave'){art=`<path d="M10 120 Q55 95,100 120 T190 120" stroke="${a.accent}" stroke-width="1.8" fill="none" opacity=".7"/><path d="M10 138 Q55 113,100 138 T190 138" stroke="${a.accent}" stroke-width="1.2" fill="none" opacity=".45"/>`;}
+    else if(a.motif==='petal'){art=`<circle cx="100" cy="96" r="36" fill="${a.accent}" opacity=".18"/><circle cx="122" cy="112" r="24" fill="${a.accent}" opacity=".15"/>`;}
+    else if(a.motif==='ribbon'){art=`<path d="M35 140 C65 60,135 60,165 140" stroke="${a.accent}" stroke-width="1.8" fill="none" opacity=".75"/><path d="M45 70 C85 145,115 145,155 70" stroke="${a.accent}" stroke-width="1.2" fill="none" opacity=".5"/>`;}
+    else if(a.motif==='seven'){art=`<text x="100" y="138" text-anchor="middle" font-family="Georgia,serif" font-size="112" fill="none" stroke="${a.accent}" stroke-width="2" opacity=".55">7</text>`;}
+    else if(a.motif==='slash'){art=`<line x1="30" y1="165" x2="170" y2="35" stroke="${a.accent}" stroke-width="2.5" opacity=".7"/>`;}
+    else{art=`<rect x="34" y="34" width="132" height="132" stroke="${a.accent}" stroke-width="1.2" fill="none" opacity=".4"/>`;}
+    return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+      <defs><linearGradient id="g_${a.id}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${a.c1}"/><stop offset="100%" stop-color="${a.c2}"/>
+      </linearGradient></defs>
+      <rect width="200" height="200" fill="url(#g_${a.id})"/>${art}
+      <text x="100" y="106" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="${txtColor}" letter-spacing="1.2">${a.name}</text>
+      <text x="100" y="182" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="${txtColor}" opacity=".65">BTS · ${a.year}</text>
+    </svg>`;
+  }
+  function makeDiscSVG(a){
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+      <defs><radialGradient id="d_${a.id}" cx="35%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#fff" stop-opacity=".35"/>
+        <stop offset="45%" stop-color="${a.c2}"/><stop offset="100%" stop-color="${a.c1}"/>
+      </radialGradient></defs>
+      <circle cx="60" cy="60" r="58" fill="url(#d_${a.id})" stroke="${a.accent}" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="44" fill="none" stroke="${a.accent}" stroke-width=".6" stroke-dasharray="3 3" opacity=".55"/>
+      <circle cx="60" cy="60" r="18" fill="rgba(255,255,255,.14)" stroke="${a.accent}" stroke-width="1"/>
+      <circle cx="60" cy="60" r="9" fill="#130e24"/>
+    </svg>`;
+  }
+  function showToast(msg){toastMsg.textContent=msg;toastEl.classList.add('show');}
+  toastClose.addEventListener('click',()=>toastEl.classList.remove('show'));
+
+  function renderShelves(){
+    undrawnRow.innerHTML='';drawnRow.innerHTML='';
+    const undrawn=ALBUMS.filter(a=>!drawnMap.has(a.id));
+    const drawn=Array.from(drawnMap.values());
+    remainCount.textContent=`${undrawn.length} / ${ALBUMS.length}`;
+    drawnCount.textContent=`${drawn.length} / ${ALBUMS.length}`;
+
+    undrawn.forEach(a=>{
+      const card=document.createElement('div');
+      card.className='album-tile';
+      card.innerHTML=`<div class="album-cover-mini">${makeCoverSVG(a)}</div><div class="album-name-mini">${a.name}</div>`;
+      card.addEventListener('click',()=>showToast('请点击上方「抽选我的新年专辑」，由星海为你随机抽选。'));
+      undrawnRow.appendChild(card);
+    });
+
+    if(drawn.length===0){drawnEmpty.style.display='block';}
+    else{
+      drawnEmpty.style.display='none';
+      drawn.forEach(item=>{
+        const a=item.album;
+        const card=document.createElement('div');
+        card.className='album-tile drawn-tile';
+        card.innerHTML=`<div class="album-cover-mini">${makeCoverSVG(a)}</div><div class="album-name-mini">${a.name}</div>`;
+        card.addEventListener('click',()=>{if(!isAnimating)openAlbumDirect(item);});
+        drawnRow.appendChild(card);
+      });
+    }
+
+    if(undrawn.length===0){
+      drawBtn.style.display='none';allDoneBox.classList.add('show');
+    }else{
+      drawBtn.style.display='inline-block';allDoneBox.classList.remove('show');
+    }
+  }
+
+  function fillAlbumContent(album,lyricObj){
+    lidFront.innerHTML=makeCoverSVG(album);
+    discWrap.innerHTML=makeDiscSVG(album);
+    discTitle.textContent=`${album.name} (${album.year})`;
+    lyricText.textContent=lyricObj.text;
+    lyricSource.textContent=`—《${lyricObj.song}》｜《${album.name}》· BTS`;
+    charLetter.textContent = MESSAGES
+      ? (MESSAGES[album.id] || MESSAGES[MESSAGES.length-1] || '')
+      : `【未配置寄语】\n\n当前页面未收到寄语配置。请让 char 按模板填写 JSON，并拼成 #data=Base64 链接后打开。`;
+    charSign.textContent=`—— ${SIGN}`;
+    readingArea.scrollTop=0;
+  }
+
+  function openAlbumDirect(item){
+    isAnimating=true;
+    fillAlbumContent(item.album,item.lyric);
+    stageOverlay.classList.add('active');
+    albumScene.classList.add('centered');
+    setTimeout(()=>{
+      albumScene.classList.add('opened');
+      stageControls.classList.add('show');
+      isAnimating=false;
+    },180);
+  }
+
+  function runDrawSequence(){
+    if(isAnimating)return;
+    const undrawn=ALBUMS.filter(a=>!drawnMap.has(a.id));
+    if(undrawn.length===0)return;
+    isAnimating=true;
+    const picked=undrawn[Math.floor(Math.random()*undrawn.length)];
+    const lyricObj=picked.lyrics[Math.floor(Math.random()*picked.lyrics.length)];
+    drawnMap.set(picked.id,{album:picked,lyric:lyricObj});
+    fillAlbumContent(picked,lyricObj);
+    stageControls.classList.remove('show');
+    albumScene.classList.remove('opened','centered');
+    stageOverlay.classList.add('active');
+    requestAnimationFrame(()=>albumScene.classList.add('centered'));
+    setTimeout(()=>whaleWrap.classList.add('swimming'),950);
+    setTimeout(()=>albumScene.classList.add('opened'),2400);
+    setTimeout(()=>{
+      stageControls.classList.add('show');
+      renderShelves();
+      isAnimating=false;
+    },3200);
+  }
+
+  function closeToDesk(thenDrawAgain){
+    if(isAnimating)return;
+    isAnimating=true;
+    stageControls.classList.remove('show');
+    albumScene.classList.remove('opened');
+    setTimeout(()=>{
+      albumScene.classList.remove('centered');
+      whaleWrap.classList.remove('swimming');
+    },550);
+    setTimeout(()=>{
+      stageOverlay.classList.remove('active');
+      isAnimating=false;
+      if(thenDrawAgain){
+        const undrawn=ALBUMS.filter(a=>!drawnMap.has(a.id));
+        if(undrawn.length>0)runDrawSequence();
+      }
+    },1050);
+  }
+
+  drawBtn.addEventListener('click',runDrawSequence);
+  closeLidBtn.addEventListener('click',()=>{if(!isAnimating)albumScene.classList.toggle('opened');});
+  backDeskBtn.addEventListener('click',()=>closeToDesk(false));
+  drawAgainBtn.addEventListener('click',()=>closeToDesk(true));
+  resetBtn.addEventListener('click',()=>{
+    if(isAnimating)return;
+    drawnMap.clear();renderShelves();
+  });
+
+  renderShelves();
+  nyNoteEl.classList.add('show');
+})();
+</script>
+</body>
+</html>
