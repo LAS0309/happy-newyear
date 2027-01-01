@@ -250,6 +250,24 @@
     appearance:none;background:rgba(255,255,255,.1);border:1px solid rgba(216,199,255,.4);
     color:#f3eefc;font-family:var(--font-zh-serif);font-size:12px;padding:8px 16px;border-radius:999px;cursor:pointer;
   }
+
+  /* 截图时完整展开 */
+  .capture-mode .album-box-scene.opened{
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+  }
+  .capture-mode .album-interior{
+    position:relative !important;
+    height:auto !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  .capture-mode .reading-area{
+    overflow:visible !important;
+    max-height:none !important;
+    height:auto !important;
+  }
 </style>
 </head>
 <body>
@@ -728,12 +746,23 @@
       try{
         saveCardBtn.textContent='生成中…';
         const target = document.querySelector('.album-box-scene.opened') || albumScene;
+
+        document.body.classList.add('capture-mode');
+        await new Promise(r=>setTimeout(r,120));
+
         const canvas = await html2canvas(target, {
           backgroundColor: null,
           scale: 2,
           useCORS: true,
-          allowTaint: true
+          allowTaint: true,
+          scrollX: 0,
+          scrollY: -window.scrollY,
+          windowWidth: document.documentElement.scrollWidth,
+          windowHeight: document.documentElement.scrollHeight
         });
+
+        document.body.classList.remove('capture-mode');
+
         const dataUrl = canvas.toDataURL('image/png');
         if(imgPreview) imgPreview.src = dataUrl;
         if(imgPreviewMask) imgPreviewMask.classList.add('show');
@@ -748,6 +777,7 @@
           };
         }
       }catch(e){
+        document.body.classList.remove('capture-mode');
         showToast('生成图片失败，请稍后重试。');
       }finally{
         saveCardBtn.textContent='保存图片';
