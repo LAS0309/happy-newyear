@@ -281,14 +281,20 @@
   }
   #fireworksCanvas.show{display:block}
 
+  .blackout-fireworks{
+    position:fixed;inset:0;z-index:195;pointer-events:none;display:none;
+  }
+  .blackout-fireworks.show{display:block}
+
   .blackout-overlay{
-    position:fixed;inset:0;z-index:195;background:#000;
+    position:fixed;inset:0;z-index:196;background:#000;
     display:none;align-items:center;justify-content:center;
     flex-direction:column;text-align:center;padding:24px;
     pointer-events:auto;
   }
   .blackout-overlay.show{display:flex}
   .blackout-line{
+    position:relative;z-index:5;
     font-family:var(--font-zh-serif);
     font-size:18px;line-height:2.1;letter-spacing:.08em;
     color:#f3eefc;font-style:italic;
@@ -298,10 +304,6 @@
   }
   .blackout-line.show{opacity:1;transform:translateY(0)}
   .blackout-line + .blackout-line{margin-top:10px}
-  .blackout-fireworks{
-    position:fixed;inset:0;z-index:196;pointer-events:none;display:none;
-  }
-  .blackout-fireworks.show{display:block}
 </style>
 </head>
 <body>
@@ -459,11 +461,11 @@
 <div id="captureStage"></div>
 <canvas id="fireworksCanvas"></canvas>
 
+<canvas class="blackout-fireworks" id="blackoutFireworksCanvas"></canvas>
 <div class="blackout-overlay" id="blackoutOverlay">
   <div class="blackout-line" id="boLine1">每当那空荡荡的夜晚来临。</div>
   <div class="blackout-line" id="boLine2">我便这样一遍遍呼唤你的名字。</div>
 </div>
-<canvas class="blackout-fireworks" id="blackoutFireworksCanvas"></canvas>
 
 <script>
 (function(){
@@ -707,6 +709,7 @@
   function startBlackoutFireworks(){
     if(!blackoutFireworksCanvas || !bfwCtx) return;
     resizeFireworks();
+    blackoutFireworksCanvas.style.display='block';
     blackoutFireworksCanvas.classList.add('show');
     bfwRunning = true;
     bfwLast = performance.now();
@@ -718,7 +721,10 @@
 
   function stopBlackoutFireworks(){
     bfwRunning = false;
-    if(blackoutFireworksCanvas) blackoutFireworksCanvas.classList.remove('show');
+    if(blackoutFireworksCanvas){
+      blackoutFireworksCanvas.classList.remove('show');
+      blackoutFireworksCanvas.style.display='none';
+    }
     bfwParticles = [];
     if(bfwCtx){
       bfwCtx.clearRect(0,0,blackoutFireworksCanvas.width,blackoutFireworksCanvas.height);
@@ -886,10 +892,16 @@
     if(blackoutTriggered) return;
     blackoutTriggered = true;
 
-    if(blackoutOverlay) blackoutOverlay.classList.add('show');
+    if(blackoutOverlay){
+      blackoutOverlay.style.display='flex';
+      blackoutOverlay.classList.add('show');
+    }
+    // 瞬间同时燃放黑屏烟花 + 第一行字幕
     startBlackoutFireworks();
+    if(boLine1){
+      boLine1.classList.add('show');
+    }
 
-    // 黑屏开始播放 bgm5，没有则兜底歌单第 1 首
     const idx5 = PLAYLIST.findIndex(t => t.src.includes('bgm5'));
     if(idx5 >= 0){
       selectTrack(idx5, true);
@@ -897,14 +909,18 @@
       selectTrack(0, true);
     }
 
-    setTimeout(()=>{ if(boLine1) boLine1.classList.add('show'); }, 250);
-    setTimeout(()=>{ if(boLine2) boLine2.classList.add('show'); }, 1700);
+    setTimeout(()=>{ if(boLine2) boLine2.classList.add('show'); }, 1200);
 
+    // 5 秒后恢复主页面
     setTimeout(()=>{
       if(boLine1) boLine1.classList.remove('show');
       if(boLine2) boLine2.classList.remove('show');
-      if(blackoutOverlay) blackoutOverlay.classList.remove('show');
+      if(blackoutOverlay){
+        blackoutOverlay.classList.remove('show');
+        blackoutOverlay.style.display='none';
+      }
       stopBlackoutFireworks();
+      startFireworks();
     }, 5000);
   }
 
@@ -1070,7 +1086,10 @@
     drawnMap.clear();
     blackoutTriggered = false;
     stopBlackoutFireworks();
-    if(blackoutOverlay) blackoutOverlay.classList.remove('show');
+    if(blackoutOverlay){
+      blackoutOverlay.classList.remove('show');
+      blackoutOverlay.style.display='none';
+    }
     if(boLine1) boLine1.classList.remove('show');
     if(boLine2) boLine2.classList.remove('show');
     renderShelves();
