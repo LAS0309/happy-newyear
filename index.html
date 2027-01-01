@@ -790,7 +790,6 @@
       if(Math.random() < 0.25) spawnFirework();
     }
 
-    // 完全透明清空，不留黑底、不压暗主页面
     fwCtx.clearRect(0, 0, w, h);
     fwCtx.save();
     fwCtx.globalCompositeOperation = 'lighter';
@@ -882,7 +881,6 @@
       const ax = Math.min(w * b.ampXRatio, 185);
       const ay = Math.min(h * b.ampYRatio, 120);
 
-      // ∞ 字形伯努利双纽线（放大纵向系数以呈现饱满优雅的∞曲线）+ 细微有机漂移
       const sinT = Math.sin(t);
       const cosT = Math.cos(t);
       const denom = 1 + sinT * sinT;
@@ -891,7 +889,6 @@
       const loopX = cx + (ax * cosT) / denom + driftX;
       const loopY = cy + (ay * 2.2 * sinT * cosT) / denom + driftY;
 
-      // 从屏幕左右两侧柔和弧线飞入，再无缝并入 ∞ 循环
       const rawP = Math.min(1, butterflyElapsed / b.entryDuration);
       const ease = 1 - Math.pow(1 - rawP, 3);
       const entryArcY = Math.sin(rawP * Math.PI) * (b.isLeft ? -34 : 30);
@@ -902,19 +899,17 @@
       const dx = nextX - b.x;
       const dy = nextY - b.y;
 
-      // 根据当前飞行切线平滑转向
       if(Math.hypot(dx, dy) > 0.03){
         const targetAngle = Math.atan2(dy, dx) + Math.PI / 2;
         let diff = ((targetAngle - b.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         b.angle += diff * Math.min(1, secDt * 7.2);
       }
 
-      // 左右双翅独立沿中轴做 3D 拟态扇动：上升振翅略快，俯冲略缓
       const climbBoost = dy < 0 ? 1.24 : 0.84;
       b.flapPhase += secDt * 12.6 * climbBoost;
       const rawFlap = Math.sin(b.flapPhase) + 0.18 * Math.sin(b.flapPhase * 2);
-      const normFlap = (rawFlap + 1.18) / 2.36; // 0..1
-      const wingDeg = 10 + 62 * (1 - normFlap); // 10° 舒展 ~ 72° 收拢
+      const normFlap = (rawFlap + 1.18) / 2.36;
+      const wingDeg = 10 + 62 * (1 - normFlap);
       const bodyLift = (0.5 - normFlap) * 2.6;
 
       if(b.wingL){
@@ -963,7 +958,6 @@
       fwParticles = [];
       fwSpawnAcc = 0;
       fwNextInterval = 420;
-      // 第 0ms 立即绽放三朵烟花，与字幕首字同步显现
       spawnFirework();
       spawnFirework();
       spawnFirework();
@@ -978,7 +972,6 @@
     butterflyElapsed = 0;
     if(butterfliesLayer) butterfliesLayer.classList.add('active');
     createButterflies();
-    // 立刻摆到左右屏幕边缘起始点，避免在左上角闪现
     stepButterflies(16.67);
     if(bfLeftEl) bfLeftEl.classList.add('visible');
     if(bfRightEl) bfRightEl.classList.add('visible');
@@ -1033,12 +1026,15 @@
     });
   }
 
-  function selectTrack(idx, autoplay){
+  function selectTrack(idx, autoplay, forceRestart){
     if(!bgm || !PLAYLIST[idx]) return;
     currentTrackIndex = idx;
     bgm.loop = false;
     bgm.src = PLAYLIST[idx].src;
     bgm.load();
+    if(forceRestart){
+      try{ bgm.currentTime = 0; }catch(e){}
+    }
     renderPlaylist();
     if(autoplay){
       bgm.volume=0.55;
@@ -1048,6 +1044,7 @@
           removeAutoplayUnlock();
           syncBgmUI();
         }).catch(()=>{
+          attachAutoplayUnlock();
           syncBgmUI();
         });
       }else{
@@ -1214,7 +1211,7 @@
   function showToast(msg){toastMsg.textContent=msg;toastEl.classList.add('show');}
   toastClose.addEventListener('click',()=>toastEl.classList.remove('show'));
 
-  /* ===== 抽完 12 张后的黑屏逐字字幕 -> 字幕淡出消失 -> 蝴蝶登场（烟花始终持续不断） ===== */
+  /* ===== 抽完 12 张后的黑屏逐字字幕 + 强制切播 bgm5 -> 字幕淡出消失 -> 蝴蝶登场（烟花始终持续不断） ===== */
   let blackoutTriggered=false;
   let blackoutFadeTimer=null;
   let blackoutEndTimer=null;
@@ -1291,6 +1288,15 @@
         allSpans.push({ span: sp, isSpace: ch === ' ', lineIdx });
       });
     });
+
+    // 与歌词、烟花同一瞬间强制切播 bgm5（播完后仍按列表顺序轮播下一首）
+    userPausedBgm = false;
+    const idx5 = PLAYLIST.findIndex(t => t.src.includes('bgm5'));
+    if(idx5 >= 0){
+      selectTrack(idx5, true, true);
+    }else if(PLAYLIST.length){
+      selectTrack(0, true, true);
+    }
 
     startPersistentFireworks();
 
@@ -1514,7 +1520,6 @@
         box.appendChild(reading);
         captureStage.appendChild(box);
 
-        // 等待字体与所有图片资源加载完成
         if(document.fonts && document.fonts.ready){
           await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]);
         }
@@ -1526,7 +1531,6 @@
           return Promise.resolve();
         }));
 
-        // 等待两帧确保布局与真实高度完全撑开
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
         const fullW = box.offsetWidth || 390;
