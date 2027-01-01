@@ -24,41 +24,61 @@
   .star{position:absolute;border-radius:50%;background:#fff;opacity:.4;animation:twinkle var(--dur,4s) ease-in-out infinite}
   @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.9)}50%{opacity:.95;transform:scale(1.2)}}
 
-  /* 左上角全局音乐播放器 */
+  /* 左上角音乐 + 歌单按钮纵向排列 */
   .bgm-dock{
-    position:absolute;top:14px;left:14px;z-index:60;
-    display:flex;flex-direction:column;align-items:flex-start;gap:4px;
-    pointer-events:none;
+    position:absolute;top:14px;left:14px;z-index:80;
+    display:flex;flex-direction:column;align-items:flex-start;gap:6px;
   }
   .bgm-dock .bgm-hint{
     font-size:10px;letter-spacing:.1em;color:var(--lavender-soft);
-    white-space:nowrap;text-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.92;
+    text-shadow:0 2px 8px rgba(0,0,0,.45);opacity:.92;
   }
   .bgm-dock .bgm-toggle{
-    pointer-events:auto;appearance:none;cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;
-    background:rgba(25,19,41,.72);
-    border:1px solid rgba(216,199,255,.42);
+    appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    background:rgba(25,19,41,.72);border:1px solid rgba(216,199,255,.42);
     color:#f4effd;font-family:var(--font-zh-serif);font-size:11.5px;letter-spacing:.06em;
-    padding:7px 12px;border-radius:999px;
-    box-shadow:0 6px 18px rgba(0,0,0,.35);
-    transition:background .25s ease,transform .2s ease,border-color .25s ease;
+    padding:7px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   }
   .bgm-dock .bgm-toggle:active{transform:scale(.96)}
   .bgm-dock .bgm-toggle .dot{
-    width:7px;height:7px;border-radius:50%;
-    background:rgba(216,199,255,.55);
+    width:7px;height:7px;border-radius:50%;background:rgba(216,199,255,.55);
     box-shadow:0 0 8px rgba(216,199,255,.45);flex:0 0 auto;
   }
-  .bgm-dock .bgm-toggle.playing{
-    border-color:rgba(243,228,198,.7);background:rgba(60,44,98,.82);
-  }
+  .bgm-dock .bgm-toggle.playing{border-color:rgba(243,228,198,.7);background:rgba(60,44,98,.82)}
   .bgm-dock .bgm-toggle.playing .dot{
     background:#f3e4c6;box-shadow:0 0 10px rgba(243,228,198,.85);
     animation:pulseDot 1.6s ease-in-out infinite;
   }
   @keyframes pulseDot{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.35);opacity:1}}
+
+  .playlist-btn{
+    appearance:none;cursor:pointer;
+    background:rgba(25,19,41,.72);border:1px solid rgba(216,199,255,.36);
+    color:#f4effd;font-family:var(--font-zh-serif);font-size:11px;letter-spacing:.06em;
+    padding:7px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.3);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .playlist-panel{
+    display:none;flex-direction:column;gap:4px;
+    background:rgba(22,16,38,.94);border:1px solid rgba(216,199,255,.32);
+    border-radius:12px;padding:8px;min-width:190px;max-width:76vw;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .playlist-panel.show{display:flex}
+  .playlist-title{font-size:10px;letter-spacing:.14em;color:var(--lavender-soft);padding:2px 4px 4px}
+  .track-item{
+    appearance:none;cursor:pointer;text-align:left;
+    background:rgba(255,255,255,.05);border:1px solid rgba(216,199,255,.16);
+    color:#f3eefc;font-family:var(--font-zh-serif);font-size:11.5px;
+    padding:7px 9px;border-radius:8px;display:flex;justify-content:space-between;gap:8px;align-items:center;
+  }
+  .track-item:hover{background:rgba(216,199,255,.12)}
+  .track-item.active{
+    background:rgba(167,139,250,.28);border-color:rgba(243,228,198,.55);color:#fff;
+  }
+  .track-item .track-state{font-size:9px;color:var(--gold-soft);white-space:nowrap}
 
   .newyear-glow{position:absolute;inset:0;pointer-events:none;z-index:2;
     background:radial-gradient(circle at 50% 28%,rgba(216,199,255,.22),transparent 65%);
@@ -108,7 +128,7 @@
   .reset-btn{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.38);color:var(--lavender);
     padding:7px 18px;border-radius:999px;font-size:12px;letter-spacing:.1em;cursor:pointer;font-family:var(--font-zh-serif)}
 
-  /* 北斗七星区域：介于抽选按钮与待抽选专辑之间 */
+  /* 北斗七星 */
   .dipper-zone{
     position:relative;z-index:9;height:76px;margin:0 16px 2px;
     display:flex;align-items:center;justify-content:center;
@@ -130,21 +150,14 @@
   }
   @keyframes dipperLine{0%,100%{opacity:.45}50%{opacity:.95}}
   .dipper-star{
-    fill:#f3e7ff;
-    animation:dipperTwinkle 2.6s ease-in-out infinite;
+    fill:#f3e7ff;animation:dipperTwinkle 2.6s ease-in-out infinite;
     transform-box:fill-box;transform-origin:center;
   }
-  .dipper-star.s1{animation-delay:0s}
-  .dipper-star.s2{animation-delay:.3s}
-  .dipper-star.s3{animation-delay:.6s}
-  .dipper-star.s4{animation-delay:.9s}
-  .dipper-star.s5{animation-delay:1.2s}
-  .dipper-star.s6{animation-delay:1.5s}
+  .dipper-star.s1{animation-delay:0s}.dipper-star.s2{animation-delay:.3s}
+  .dipper-star.s3{animation-delay:.6s}.dipper-star.s4{animation-delay:.9s}
+  .dipper-star.s5{animation-delay:1.2s}.dipper-star.s6{animation-delay:1.5s}
   .dipper-star.s7{animation-delay:1.8s}
-  @keyframes dipperTwinkle{
-    0%,100%{opacity:.72;transform:scale(.9)}
-    50%{opacity:1;transform:scale(1.22)}
-  }
+  @keyframes dipperTwinkle{0%,100%{opacity:.72;transform:scale(.9)}50%{opacity:1;transform:scale(1.22)}}
 
   .desk-stage{position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:flex-end;
     padding-bottom:14px;transition:opacity .6s ease,filter .6s ease}
@@ -227,7 +240,7 @@
 </head>
 <body>
 <div id="app">
-  <audio id="bgm" src="./bgm.mp3" loop preload="none"></audio>
+  <audio id="bgm" src="./bgm2.mp3" loop preload="none"></audio>
 
   <div class="bgm-dock">
     <div class="bgm-hint">♪ 点这里播放背景音乐</div>
@@ -235,6 +248,11 @@
       <span class="dot"></span>
       <span id="bgmDockText">点击播放音乐</span>
     </button>
+    <button class="playlist-btn" id="playlistToggle" type="button">歌单</button>
+    <div class="playlist-panel" id="playlistPanel">
+      <div class="playlist-title">音乐列表 · 点击点播</div>
+      <div id="playlistTracks"></div>
+    </div>
   </div>
 
   <div id="stars"></div>
@@ -301,7 +319,6 @@
     </div>
   </div>
 
-  <!-- 北斗七星：位于抽选按钮与待抽选专辑之间 -->
   <div class="dipper-zone" id="dipperZone">
     <svg class="dipper-svg" viewBox="0 0 360 64" xmlns="http://www.w3.org/2000/svg">
       <polyline class="dipper-line"
@@ -424,6 +441,12 @@
       lyrics:[{text:"“就像森林里的回声，明天终会如常到来，生活仍在继续。”",song:"Life Goes On"}]}
   ];
 
+  const PLAYLIST = [
+    {title:"星海背景乐 · 01", src:"./bgm2.mp3"},
+    {title:"星海背景乐 · 02", src:"./bgm3.mp3"},
+    {title:"星海背景乐 · 03", src:"./bgm4.mp3"}
+  ];
+
   let isAnimating=false;
   const drawnMap=new Map();
   const $=id=>document.getElementById(id);
@@ -438,6 +461,39 @@
   const stageControls=$('stageControls'),closeLidBtn=$('closeLidBtn'),backDeskBtn=$('backDeskBtn'),drawAgainBtn=$('drawAgainBtn'),bgmBtn=$('bgmBtn');
   const toastEl=$('toast'),toastMsg=$('toastMsg'),toastClose=$('toastClose');
   const bgm=$('bgm'),bgmDockBtn=$('bgmDockBtn'),bgmDockText=$('bgmDockText');
+  const playlistToggle=$('playlistToggle'),playlistPanel=$('playlistPanel'),playlistTracks=$('playlistTracks');
+
+  let currentTrackIndex = 0;
+
+  function renderPlaylist(){
+    if(!playlistTracks) return;
+    playlistTracks.innerHTML='';
+    PLAYLIST.forEach((track, idx)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='track-item'+(idx===currentTrackIndex?' active':'');
+      btn.innerHTML=`<span>${track.title}</span><span class="track-state">${idx===currentTrackIndex?'当前':''}</span>`;
+      btn.addEventListener('click',()=>{
+        selectTrack(idx, true);
+        playlistPanel.classList.remove('show');
+      });
+      playlistTracks.appendChild(btn);
+    });
+  }
+
+  function selectTrack(idx, autoplay){
+    if(!bgm || !PLAYLIST[idx]) return;
+    currentTrackIndex = idx;
+    bgm.src = PLAYLIST[idx].src;
+    bgm.load();
+    renderPlaylist();
+    if(autoplay){
+      bgm.volume=0.55;
+      bgm.play().then(syncBgmUI).catch(()=>{});
+    }else{
+      syncBgmUI();
+    }
+  }
 
   function syncBgmUI(){
     const playing = bgm && !bgm.paused;
@@ -446,7 +502,9 @@
       bgmDockText.textContent = playing ? '音乐播放中 · 点击暂停' : '点击播放音乐';
     }
     if(bgmBtn) bgmBtn.textContent = playing ? '暂停音乐' : '播放音乐';
+    renderPlaylist();
   }
+
   function toggleBgm(){
     if(!bgm) return;
     if(bgm.paused){
@@ -456,12 +514,25 @@
       bgm.pause();syncBgmUI();
     }
   }
+
   if(bgmDockBtn) bgmDockBtn.addEventListener('click',toggleBgm);
   if(bgmBtn) bgmBtn.addEventListener('click',toggleBgm);
   if(bgm){
     bgm.addEventListener('play',syncBgmUI);
     bgm.addEventListener('pause',syncBgmUI);
+    bgm.addEventListener('ended',()=>{
+      const next=(currentTrackIndex+1)%PLAYLIST.length;
+      selectTrack(next,true);
+    });
   }
+  if(playlistToggle && playlistPanel){
+    playlistToggle.addEventListener('click',()=>{
+      playlistPanel.classList.toggle('show');
+    });
+  }
+
+  if(bgm && PLAYLIST[0]) bgm.src = PLAYLIST[0].src;
+  renderPlaylist();
 
   for(let i=0;i<65;i++){
     const s=document.createElement('div');s.className='star';
