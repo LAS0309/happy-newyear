@@ -275,58 +275,58 @@
   #captureStage .char-sign .sign-en{display:block;font-family:var(--font-en-script);font-size:34px;line-height:1.15;letter-spacing:.02em;color:#f3e4c6}
   #captureStage .char-sign .sign-zh{display:block;font-family:var(--font-zh-serif);font-size:13px;letter-spacing:.12em;color:var(--lavender-soft);margin-top:4px}
 
-  /* 黑屏幕布层（z:194）：字幕淡出时同步平滑淡出，淡出后彻底隐藏 */
+  /* 1. 黑屏幕布层（z:194）：仅在字幕期间显示，随字幕一起平滑淡出 */
   .blackout-backdrop{
-    position:fixed;inset:0;z-index:194;background:#000;
+    position:fixed;top:0;left:0;right:0;bottom:0;z-index:194;background:#000;
     display:none;opacity:0;pointer-events:none;
     transition:opacity .75s ease;
   }
   .blackout-backdrop.show{display:block;opacity:1;pointer-events:auto;}
   .blackout-backdrop.fade-out{display:block;opacity:0;pointer-events:none;}
 
-  /* 常驻透明烟花 + 双蓝色线稿蝴蝶层（z:195，全程 pointer-events: none 不影响任何交互） */
-  #celebrationLayer{
-    position:fixed;inset:0;width:100%;height:100%;
+  /* 2. 常驻透明烟花层（z:195）：独立存在，字幕消失后持续燃放到退出页面，不拦截点击 */
+  #fireworksLayer{
+    position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;
     z-index:195;pointer-events:none;overflow:hidden;
     display:none;
   }
-  #celebrationLayer.active{display:block;}
+  #fireworksLayer.active{display:block;}
   #fwCanvas{
-    position:absolute;inset:0;width:100%;height:100%;
+    position:absolute;top:0;left:0;width:100%;height:100%;
     pointer-events:none;display:block;
   }
 
-  /* 纯 SVG 蓝色线稿蝴蝶：左右双翅独立 3D 扇动 */
+  /* 3. 常驻双蓝色线稿蝴蝶层（z:196）：字幕彻底消失后登场，持续到退出页面，不拦截点击 */
+  #butterfliesLayer{
+    position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;
+    z-index:196;pointer-events:none;overflow:hidden;
+    display:none;
+  }
+  #butterfliesLayer.active{display:block;}
   .bf-unit{
     position:absolute;left:0;top:0;
-    width:56px;height:56px;
+    width:60px;height:60px;
     pointer-events:none;
     will-change:transform,opacity;
     opacity:0;
     transition:opacity .55s ease;
-    perspective:320px;
-    -webkit-perspective:320px;
   }
   .bf-unit.visible{opacity:1;}
-  .bf-stage{
-    position:relative;width:100%;height:100%;
-    transform-style:preserve-3d;
-    -webkit-transform-style:preserve-3d;
-  }
-  .bf-part{
-    position:absolute;inset:0;width:100%;height:100%;
-    overflow:visible;display:block;
-    filter:drop-shadow(0 0 6px rgba(108,196,255,.8)) drop-shadow(0 0 14px rgba(82,164,255,.42));
-    backface-visibility:visible;
+  .bf-wing-wrap,.bf-core-wrap{
+    position:absolute;top:0;left:0;width:100%;height:100%;
+    pointer-events:none;
   }
   .bf-wing-l,.bf-wing-r{
     transform-origin:50% 48%;
     will-change:transform;
   }
+  .bf-svg{
+    width:100%;height:100%;overflow:visible;display:block;
+  }
 
-  /* 逐字字幕层（z:196）：位于烟花上方，平滑淡出消失后触发蝴蝶登场 */
+  /* 4. 逐字字幕层（z:197）：位于烟花上方，平滑淡出消失后触发蝴蝶登场 */
   .blackout-overlay{
-    position:fixed;inset:0;z-index:196;background:transparent;
+    position:fixed;top:0;left:0;right:0;bottom:0;z-index:197;background:transparent;
     display:none;align-items:center;justify-content:center;
     flex-direction:column;text-align:center;padding:24px;
     pointer-events:none;opacity:0;
@@ -367,7 +367,8 @@
 </head>
 <body>
 <div id="app">
-  <audio id="bgm" src="./bgm2.mp3" loop preload="none"></audio>
+  <!-- 移除 loop 属性，改为由脚本按歌单顺序轮播 -->
+  <audio id="bgm" src="./bgm2.mp3" preload="auto"></audio>
 
   <div class="bgm-dock">
     <div class="bgm-hint">♪ 点这里播放背景音乐</div>
@@ -521,61 +522,79 @@
 
 <div class="blackout-backdrop" id="blackoutBackdrop"></div>
 
-<div id="celebrationLayer" aria-hidden="true">
+<div id="fireworksLayer" aria-hidden="true">
   <canvas id="fwCanvas"></canvas>
+</div>
 
+<div id="butterfliesLayer" aria-hidden="true">
   <div class="bf-unit" id="bfLeft">
-    <div class="bf-stage">
-      <svg class="bf-part bf-wing-l" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#7CCBFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#7CCBFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M54 54 C40 38, 24 32, 16 38" stroke="#B6E4FF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
-        <path d="M52 58 C36 52, 24 50, 18 46" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
-        <path d="M54 64 C40 70, 31 78, 27 86" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
-        <path d="M35 38 C28 40, 26 46, 33 48 C40 49, 43 42, 35 38 Z" stroke="#D8F2FF" stroke-width=".8" stroke-opacity=".7"/>
+    <div class="bf-wing-wrap bf-wing-l">
+      <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#7CCBFF" stroke-opacity=".3" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#7CCBFF" stroke-opacity=".28" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#8AD2FF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#8AD2FF" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M54 54 C40 38, 24 32, 16 38" stroke="#CBEBFF" stroke-width=".95" stroke-opacity=".9" stroke-linecap="round"/>
+        <path d="M52 58 C36 52, 24 50, 18 46" stroke="#CBEBFF" stroke-width=".85" stroke-opacity=".78" stroke-linecap="round"/>
+        <path d="M54 64 C40 70, 31 78, 27 86" stroke="#CBEBFF" stroke-width=".85" stroke-opacity=".8" stroke-linecap="round"/>
+        <path d="M35 38 C28 40, 26 46, 33 48 C40 49, 43 42, 35 38 Z" stroke="#E4F6FF" stroke-width=".85" stroke-opacity=".8"/>
       </svg>
-      <svg class="bf-part bf-wing-r" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#7CCBFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#7CCBFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M66 54 C80 38, 96 32, 104 38" stroke="#B6E4FF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
-        <path d="M68 58 C84 52, 96 50, 102 46" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
-        <path d="M66 64 C80 70, 89 78, 93 86" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
-        <path d="M85 38 C92 40, 94 46, 87 48 C80 49, 77 42, 85 38 Z" stroke="#D8F2FF" stroke-width=".8" stroke-opacity=".7"/>
+    </div>
+    <div class="bf-wing-wrap bf-wing-r">
+      <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#7CCBFF" stroke-opacity=".3" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#7CCBFF" stroke-opacity=".28" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#8AD2FF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#8AD2FF" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M66 54 C80 38, 96 32, 104 38" stroke="#CBEBFF" stroke-width=".95" stroke-opacity=".9" stroke-linecap="round"/>
+        <path d="M68 58 C84 52, 96 50, 102 46" stroke="#CBEBFF" stroke-width=".85" stroke-opacity=".78" stroke-linecap="round"/>
+        <path d="M66 64 C80 70, 89 78, 93 86" stroke="#CBEBFF" stroke-width=".85" stroke-opacity=".8" stroke-linecap="round"/>
+        <path d="M85 38 C92 40, 94 46, 87 48 C80 49, 77 42, 85 38 Z" stroke="#E4F6FF" stroke-width=".85" stroke-opacity=".8"/>
       </svg>
-      <svg class="bf-part bf-core" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M60 44 C58.5 54, 58.5 68, 60 80 C61.5 68, 61.5 54, 60 44 Z" stroke="#C8EBFF" stroke-width="1.35" stroke-linejoin="round"/>
-        <path d="M59 45 C55 34, 50 28, 46 26" stroke="#A6DCFF" stroke-width="1.1" stroke-linecap="round"/>
-        <path d="M61 45 C65 34, 70 28, 74 26" stroke="#A6DCFF" stroke-width="1.1" stroke-linecap="round"/>
-        <circle cx="46" cy="26" r="1.2" fill="#D8F2FF"/>
-        <circle cx="74" cy="26" r="1.2" fill="#D8F2FF"/>
+    </div>
+    <div class="bf-core-wrap">
+      <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 44 C58.5 54, 58.5 68, 60 80 C61.5 68, 61.5 54, 60 44 Z" stroke="#D8F2FF" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M59 45 C55 34, 50 28, 46 26" stroke="#B6E4FF" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M61 45 C65 34, 70 28, 74 26" stroke="#B6E4FF" stroke-width="1.15" stroke-linecap="round"/>
+        <circle cx="46" cy="26" r="1.3" fill="#E4F6FF"/>
+        <circle cx="74" cy="26" r="1.3" fill="#E4F6FF"/>
       </svg>
     </div>
   </div>
 
   <div class="bf-unit" id="bfRight">
-    <div class="bf-stage">
-      <svg class="bf-part bf-wing-l" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#62B8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#62B8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M54 54 C40 38, 24 32, 16 38" stroke="#A8DCFF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
-        <path d="M52 58 C36 52, 24 50, 18 46" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
-        <path d="M54 64 C40 70, 31 78, 27 86" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
-        <path d="M35 38 C28 40, 26 46, 33 48 C40 49, 43 42, 35 38 Z" stroke="#D2EEFF" stroke-width=".8" stroke-opacity=".7"/>
+    <div class="bf-wing-wrap bf-wing-l">
+      <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#62B8FF" stroke-opacity=".3" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#62B8FF" stroke-opacity=".28" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#6EC0FF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#6EC0FF" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M54 54 C40 38, 24 32, 16 38" stroke="#BAE4FF" stroke-width=".95" stroke-opacity=".9" stroke-linecap="round"/>
+        <path d="M52 58 C36 52, 24 50, 18 46" stroke="#BAE4FF" stroke-width=".85" stroke-opacity=".78" stroke-linecap="round"/>
+        <path d="M54 64 C40 70, 31 78, 27 86" stroke="#BAE4FF" stroke-width=".85" stroke-opacity=".8" stroke-linecap="round"/>
+        <path d="M35 38 C28 40, 26 46, 33 48 C40 49, 43 42, 35 38 Z" stroke="#DCF3FF" stroke-width=".85" stroke-opacity=".8"/>
       </svg>
-      <svg class="bf-part bf-wing-r" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#62B8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#62B8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M66 54 C80 38, 96 32, 104 38" stroke="#A8DCFF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
-        <path d="M68 58 C84 52, 96 50, 102 46" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
-        <path d="M66 64 C80 70, 89 78, 93 86" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
-        <path d="M85 38 C92 40, 94 46, 87 48 C80 49, 77 42, 85 38 Z" stroke="#D2EEFF" stroke-width=".8" stroke-opacity=".7"/>
+    </div>
+    <div class="bf-wing-wrap bf-wing-r">
+      <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#62B8FF" stroke-opacity=".3" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#62B8FF" stroke-opacity=".28" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#6EC0FF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#6EC0FF" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M66 54 C80 38, 96 32, 104 38" stroke="#BAE4FF" stroke-width=".95" stroke-opacity=".9" stroke-linecap="round"/>
+        <path d="M68 58 C84 52, 96 50, 102 46" stroke="#BAE4FF" stroke-width=".85" stroke-opacity=".78" stroke-linecap="round"/>
+        <path d="M66 64 C80 70, 89 78, 93 86" stroke="#BAE4FF" stroke-width=".85" stroke-opacity=".8" stroke-linecap="round"/>
+        <path d="M85 38 C92 40, 94 46, 87 48 C80 49, 77 42, 85 38 Z" stroke="#DCF3FF" stroke-width=".85" stroke-opacity=".8"/>
       </svg>
-      <svg class="bf-part bf-core" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M60 44 C58.5 54, 58.5 68, 60 80 C61.5 68, 61.5 54, 60 44 Z" stroke="#BCE4FF" stroke-width="1.35" stroke-linejoin="round"/>
-        <path d="M59 45 C55 34, 50 28, 46 26" stroke="#99D4FF" stroke-width="1.1" stroke-linecap="round"/>
-        <path d="M61 45 C65 34, 70 28, 74 26" stroke="#99D4FF" stroke-width="1.1" stroke-linecap="round"/>
-        <circle cx="46" cy="26" r="1.2" fill="#D2EEFF"/>
-        <circle cx="74" cy="26" r="1.2" fill="#D2EEFF"/>
+    </div>
+    <div class="bf-core-wrap">
+      <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 44 C58.5 54, 58.5 68, 60 80 C61.5 68, 61.5 54, 60 44 Z" stroke="#CBEBFF" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M59 45 C55 34, 50 28, 46 26" stroke="#A8DCFF" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M61 45 C65 34, 70 28, 74 26" stroke="#A8DCFF" stroke-width="1.15" stroke-linecap="round"/>
+        <circle cx="46" cy="26" r="1.3" fill="#DCF3FF"/>
+        <circle cx="74" cy="26" r="1.3" fill="#DCF3FF"/>
       </svg>
     </div>
   </div>
@@ -689,31 +708,36 @@
 
   const blackoutBackdrop=$('blackoutBackdrop');
   const blackoutOverlay=$('blackoutOverlay');
-  const celebrationLayer=$('celebrationLayer');
+  const fireworksLayer=$('fireworksLayer');
   const fwCanvas=$('fwCanvas');
   const fwCtx=fwCanvas ? fwCanvas.getContext('2d') : null;
+  const butterfliesLayer=$('butterfliesLayer');
   const bfLeftEl=$('bfLeft');
   const bfRightEl=$('bfRight');
 
-  let celebrationRunning=false;
-  let celebrationRafId=null;
-  let celebrationLastTs=0;
-  let fwSpawnAcc=0;
-  let fwParticles=[];
-  let butterfliesActive=false;
-  let butterflyStartTs=0;
-  let butterflies=[];
+  /* ===== 常驻烟花 + 字幕消失后的双蓝线蝴蝶（各自独立驱动、绝不随字幕停止） ===== */
+  let fireworksActive = false;
+  let butterfliesActive = false;
+  let effectRafId = null;
+  let effectLastTs = 0;
 
-  function resizeCelebration(){
+  let fwSpawnAcc = 0;
+  let fwNextInterval = 460;
+  let fwParticles = [];
+
+  let butterflyElapsed = 0;
+  let butterflies = [];
+
+  function resizeFireworksCanvas(){
     if(!fwCanvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = window.innerWidth;
     const h = window.innerHeight;
-    fwCanvas.width = Math.floor(w * dpr);
-    fwCanvas.height = Math.floor(h * dpr);
+    fwCanvas.width = Math.max(1, Math.floor(w * dpr));
+    fwCanvas.height = Math.max(1, Math.floor(h * dpr));
     if(fwCtx) fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  window.addEventListener('resize', resizeCelebration);
+  window.addEventListener('resize', resizeFireworksCanvas);
 
   function spawnFirework(){
     const w = window.innerWidth;
@@ -721,33 +745,45 @@
     const x = w * (0.14 + Math.random() * 0.72);
     const y = h * (0.10 + Math.random() * 0.44);
     const palette = [
-      '#f3e8ff','#e8dcff','#d8c7ff',
-      '#f6efe2','#f3e4c6','#fff6e8',
-      '#ffd9ec','#9ad8ff','#ffffff'
+      '#f5ecff','#e8dcff','#d4bfff',
+      '#fff1d6','#f7e3b5','#ffd8ec',
+      '#9ad8ff','#b9e5ff','#ffffff'
     ];
-    const mainColor = palette[Math.floor(Math.random()*palette.length)];
-    const subColor = palette[Math.floor(Math.random()*palette.length)];
-    const count = 26 + Math.floor(Math.random()*18);
-    for(let i=0;i<count;i++){
-      const angle = (Math.PI * 2 * i / count) + (Math.random() - 0.5) * 0.25;
-      const speed = 1.2 + Math.random()*3.5;
+    const mainColor = palette[Math.floor(Math.random() * palette.length)];
+    const subColor = palette[Math.floor(Math.random() * palette.length)];
+    const count = 28 + Math.floor(Math.random() * 18);
+    if(fwParticles.length > 260) fwParticles.splice(0, count);
+
+    for(let i = 0; i < count; i++){
+      const angle = (Math.PI * 2 * i / count) + (Math.random() - 0.5) * 0.24;
+      const speed = 1.2 + Math.random() * 3.6;
       fwParticles.push({
         x, y,
-        vx: Math.cos(angle)*speed,
-        vy: Math.sin(angle)*speed,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
         trail: [{x, y}],
         life: 1,
-        decay: 0.009 + Math.random()*0.010,
-        size: 1.3 + Math.random()*1.9,
-        color: Math.random() < 0.75 ? mainColor : subColor
+        decay: 0.0085 + Math.random() * 0.009,
+        size: 1.5 + Math.random() * 2.0,
+        color: Math.random() < 0.72 ? mainColor : subColor
       });
     }
   }
 
-  function updateAndDrawFireworks(dt){
+  function stepFireworks(dt){
     if(!fwCtx || !fwCanvas) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
+
+    fwSpawnAcc += dt;
+    if(fwSpawnAcc >= fwNextInterval){
+      fwSpawnAcc = 0;
+      fwNextInterval = 420 + Math.random() * 360;
+      spawnFirework();
+      if(Math.random() < 0.25) spawnFirework();
+    }
+
+    // 完全透明清空，不留黑底、不压暗主页面
     fwCtx.clearRect(0, 0, w, h);
     fwCtx.save();
     fwCtx.globalCompositeOperation = 'lighter';
@@ -757,13 +793,13 @@
       const p = fwParticles[i];
       p.x += p.vx * step;
       p.y += p.vy * step;
-      p.vy += 0.021 * step;
+      p.vy += 0.020 * step;
       p.vx *= Math.pow(0.988, step);
       p.vy *= Math.pow(0.988, step);
       p.life -= p.decay * step;
 
       p.trail.push({x: p.x, y: p.y});
-      if(p.trail.length > 6) p.trail.shift();
+      if(p.trail.length > 7) p.trail.shift();
 
       if(p.life <= 0){
         fwParticles.splice(i, 1);
@@ -777,17 +813,17 @@
           fwCtx.lineTo(p.trail[k].x, p.trail[k].y);
         }
         fwCtx.strokeStyle = p.color;
-        fwCtx.globalAlpha = Math.max(0, p.life * 0.42);
-        fwCtx.lineWidth = Math.max(0.8, p.size * 0.75);
+        fwCtx.globalAlpha = Math.max(0, p.life * 0.48);
+        fwCtx.lineWidth = Math.max(0.9, p.size * 0.8);
         fwCtx.lineCap = 'round';
         fwCtx.stroke();
       }
 
       fwCtx.beginPath();
-      fwCtx.globalAlpha = Math.max(0, p.life * 0.92);
+      fwCtx.globalAlpha = Math.max(0, p.life * 0.96);
       fwCtx.fillStyle = p.color;
       fwCtx.shadowColor = p.color;
-      fwCtx.shadowBlur = 11;
+      fwCtx.shadowBlur = 12;
       fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       fwCtx.fill();
     }
@@ -804,19 +840,19 @@
       return {
         el, wingL, wingR,
         isLeft,
-        startX: isLeft ? -68 : w + 68,
-        startY: isLeft ? h * 0.34 : h * 0.56,
-        entryDuration: isLeft ? 2400 : 2700,
-        speed: isLeft ? 0.00076 : 0.00070,
+        startX: isLeft ? -48 : w + 48,
+        startY: isLeft ? h * 0.35 : h * 0.54,
+        entryDuration: isLeft ? 2200 : 2500,
+        speed: isLeft ? 0.00078 : 0.00071,
         phase: isLeft ? 0.32 : Math.PI + 0.58,
         centerXRatio: 0.50,
-        centerYRatio: isLeft ? 0.37 : 0.52,
-        ampXRatio: isLeft ? 0.36 : 0.34,
-        ampYRatio: isLeft ? 0.22 : 0.24,
-        baseScale: isLeft ? 1.0 : 0.9,
+        centerYRatio: isLeft ? 0.37 : 0.53,
+        ampXRatio: isLeft ? 0.38 : 0.35,
+        ampYRatio: isLeft ? 0.14 : 0.15,
+        baseScale: isLeft ? 1.0 : 0.92,
         flapPhase: isLeft ? 0 : 1.7,
-        x: isLeft ? -68 : w + 68,
-        y: isLeft ? h * 0.34 : h * 0.56,
+        x: isLeft ? -48 : w + 48,
+        y: isLeft ? h * 0.35 : h * 0.54,
         angle: isLeft ? Math.PI * 0.5 : -Math.PI * 0.5
       };
     };
@@ -825,42 +861,33 @@
     if(bfRightEl) butterflies.push(makeOne(bfRightEl, 'right'));
   }
 
-  function launchButterflies(){
-    if(!celebrationRunning || butterfliesActive) return;
-    butterfliesActive = true;
-    butterflyStartTs = performance.now();
-    createButterflies();
-    if(bfLeftEl) bfLeftEl.classList.add('visible');
-    if(bfRightEl) bfRightEl.classList.add('visible');
-  }
-
-  function updateButterflies(ts, dt){
-    if(!butterfliesActive) return;
+  function stepButterflies(dt){
+    if(!butterfliesActive || butterflies.length === 0) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const elapsed = ts - butterflyStartTs;
-    const secDt = Math.min(dt, 50) / 1000;
+    butterflyElapsed += dt;
+    const secDt = dt / 1000;
 
     butterflies.forEach((b) => {
-      const t = elapsed * b.speed + b.phase;
+      const t = butterflyElapsed * b.speed + b.phase;
       const cx = w * b.centerXRatio;
       const cy = h * b.centerYRatio;
-      const ax = Math.min(w * b.ampXRatio, 195);
-      const ay = Math.min(h * b.ampYRatio, 170);
+      const ax = Math.min(w * b.ampXRatio, 185);
+      const ay = Math.min(h * b.ampYRatio, 120);
 
-      // ∞ 字形伯努利双纽线轨迹 + 细微有机起伏摆动
+      // ∞ 字形伯努利双纽线（放大纵向系数以呈现饱满优雅的∞曲线）+ 细微有机漂移
       const sinT = Math.sin(t);
       const cosT = Math.cos(t);
       const denom = 1 + sinT * sinT;
       const driftX = Math.sin(t * 0.43) * 14;
       const driftY = Math.cos(t * 0.61) * 12;
       const loopX = cx + (ax * cosT) / denom + driftX;
-      const loopY = cy + (ay * sinT * cosT) / denom + driftY;
+      const loopY = cy + (ay * 2.2 * sinT * cosT) / denom + driftY;
 
-      // 从屏幕左右两侧柔和弧线切入，再平滑并入 ∞ 双纽线循环
-      const rawP = Math.min(1, elapsed / b.entryDuration);
+      // 从屏幕左右两侧柔和弧线飞入，再无缝并入 ∞ 循环
+      const rawP = Math.min(1, butterflyElapsed / b.entryDuration);
       const ease = 1 - Math.pow(1 - rawP, 3);
-      const entryArcY = Math.sin(rawP * Math.PI) * (b.isLeft ? -36 : 32);
+      const entryArcY = Math.sin(rawP * Math.PI) * (b.isLeft ? -34 : 30);
 
       const nextX = b.startX * (1 - ease) + loopX * ease;
       const nextY = b.startY * (1 - ease) + loopY * ease + entryArcY * (1 - rawP);
@@ -868,93 +895,118 @@
       const dx = nextX - b.x;
       const dy = nextY - b.y;
 
-      // 朝向沿当前飞行切线平滑转向
-      if(Math.hypot(dx, dy) > 0.04){
+      // 根据当前飞行切线平滑转向
+      if(Math.hypot(dx, dy) > 0.03){
         const targetAngle = Math.atan2(dy, dx) + Math.PI / 2;
         let diff = ((targetAngle - b.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         b.angle += diff * Math.min(1, secDt * 7.2);
       }
 
-      // 左右双翅独立沿中轴做 3D 拟态扇动：上升振翅略快，俯冲滑翔略缓
+      // 左右双翅独立沿中轴做 3D 拟态扇动：上升振翅略快，俯冲略缓
       const climbBoost = dy < 0 ? 1.24 : 0.84;
       b.flapPhase += secDt * 12.6 * climbBoost;
       const rawFlap = Math.sin(b.flapPhase) + 0.18 * Math.sin(b.flapPhase * 2);
       const normFlap = (rawFlap + 1.18) / 2.36; // 0..1
-      const wingDeg = 12 + 64 * (1 - normFlap); // 12° 舒展 ~ 76° 合拢
-      const bodyLift = (0.5 - normFlap) * 2.5;
+      const wingDeg = 10 + 62 * (1 - normFlap); // 10° 舒展 ~ 72° 收拢
+      const bodyLift = (0.5 - normFlap) * 2.6;
 
       if(b.wingL){
-        b.wingL.style.transform = `rotateY(${wingDeg.toFixed(2)}deg)`;
+        b.wingL.style.transform = `perspective(260px) rotateY(${wingDeg.toFixed(2)}deg)`;
       }
       if(b.wingR){
-        b.wingR.style.transform = `rotateY(${(-wingDeg).toFixed(2)}deg)`;
+        b.wingR.style.transform = `perspective(260px) rotateY(${(-wingDeg).toFixed(2)}deg)`;
       }
 
       const depthScale = b.baseScale * (0.94 + 0.08 * cosT);
       const deg = (b.angle * 180 / Math.PI).toFixed(2);
-      b.el.style.transform = `translate3d(${(nextX - 28).toFixed(2)}px, ${(nextY - 28 + bodyLift).toFixed(2)}px, 0) rotate(${deg}deg) scale(${depthScale.toFixed(3)})`;
+      b.el.style.transform = `translate3d(${(nextX - 30).toFixed(2)}px, ${(nextY - 30 + bodyLift).toFixed(2)}px, 0) rotate(${deg}deg) scale(${depthScale.toFixed(3)})`;
 
       b.x = nextX;
       b.y = nextY;
     });
   }
 
-  function celebrationTick(ts){
-    if(!celebrationRunning) return;
-    const dt = Math.min(ts - celebrationLastTs, 64);
-    celebrationLastTs = ts;
+  function effectLoop(ts){
+    if(!fireworksActive && !butterfliesActive){
+      effectRafId = null;
+      return;
+    }
+    if(!effectLastTs) effectLastTs = ts;
+    const dt = Math.max(0, Math.min(ts - effectLastTs, 50));
+    effectLastTs = ts;
 
-    fwSpawnAcc += dt;
-    if(fwSpawnAcc >= 520){
+    if(fireworksActive) stepFireworks(dt);
+    if(butterfliesActive) stepButterflies(dt);
+
+    effectRafId = requestAnimationFrame(effectLoop);
+  }
+
+  function ensureEffectLoop(){
+    if(effectRafId === null){
+      effectLastTs = 0;
+      effectRafId = requestAnimationFrame(effectLoop);
+    }
+  }
+
+  function startPersistentFireworks(){
+    if(fireworksLayer) fireworksLayer.classList.add('active');
+    resizeFireworksCanvas();
+    if(!fireworksActive){
+      fireworksActive = true;
+      fwParticles = [];
       fwSpawnAcc = 0;
+      fwNextInterval = 420;
+      // 第 0ms 立即绽放三朵烟花，与字幕首字同步显现
       spawnFirework();
+      spawnFirework();
+      spawnFirework();
+      for(let i = 0; i < 3; i++) stepFireworks(16.67);
     }
-
-    updateAndDrawFireworks(dt);
-    updateButterflies(ts, dt);
-
-    celebrationRafId = requestAnimationFrame(celebrationTick);
+    ensureEffectLoop();
   }
 
-  function startCelebrationFireworks(){
-    if(celebrationRunning) return;
-    celebrationRunning = true;
-    butterfliesActive = false;
-    if(bfLeftEl) bfLeftEl.classList.remove('visible');
-    if(bfRightEl) bfRightEl.classList.remove('visible');
-    if(celebrationLayer) celebrationLayer.classList.add('active');
-
-    resizeCelebration();
-    fwParticles = [];
-    fwSpawnAcc = 0;
-    celebrationLastTs = performance.now();
-
-    // 第 0ms 立即绽放三朵烟花，与字幕首字同步显现
-    spawnFirework();
-    spawnFirework();
-    spawnFirework();
-    for(let step=0;step<3;step++) updateAndDrawFireworks(16.67);
-
-    celebrationRafId = requestAnimationFrame(celebrationTick);
+  function launchButterflies(){
+    if(butterfliesActive) return;
+    butterfliesActive = true;
+    butterflyElapsed = 0;
+    if(butterfliesLayer) butterfliesLayer.classList.add('active');
+    createButterflies();
+    // 立刻摆到左右屏幕边缘起始点，避免在左上角闪现
+    stepButterflies(16.67);
+    if(bfLeftEl) bfLeftEl.classList.add('visible');
+    if(bfRightEl) bfRightEl.classList.add('visible');
+    ensureEffectLoop();
   }
 
-  function stopCelebration(){
-    celebrationRunning = false;
+  function stopAllEffects(){
+    fireworksActive = false;
     butterfliesActive = false;
-    if(celebrationRafId !== null){
-      cancelAnimationFrame(celebrationRafId);
-      celebrationRafId = null;
+    if(effectRafId !== null){
+      cancelAnimationFrame(effectRafId);
+      effectRafId = null;
     }
+    effectLastTs = 0;
     fwParticles = [];
     if(fwCtx && fwCanvas){
       fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
+    if(fireworksLayer) fireworksLayer.classList.remove('active');
     if(bfLeftEl) bfLeftEl.classList.remove('visible');
     if(bfRightEl) bfRightEl.classList.remove('visible');
-    if(celebrationLayer) celebrationLayer.classList.remove('active');
+    if(butterfliesLayer) butterfliesLayer.classList.remove('active');
+    butterflies = [];
+    butterflyElapsed = 0;
   }
 
+  /* ===== 音乐播放器：进页自动播 bgm2 + 严格按歌单顺序轮播（无单曲循环） ===== */
   let currentTrackIndex = 0;
+  let userPausedBgm = false;
+  let unlockListenersAttached = false;
+
+  if(bgm){
+    bgm.loop = false;
+    bgm.removeAttribute('loop');
+  }
 
   function renderPlaylist(){
     if(!playlistTracks) return;
@@ -965,6 +1017,8 @@
       btn.className='track-item'+(idx===currentTrackIndex?' active':'');
       btn.innerHTML=`<span>${track.title}</span><span class="track-state">${idx===currentTrackIndex?'当前':''}</span>`;
       btn.addEventListener('click',()=>{
+        userPausedBgm = false;
+        removeAutoplayUnlock();
         selectTrack(idx, true);
         playlistPanel.classList.remove('show');
       });
@@ -975,12 +1029,23 @@
   function selectTrack(idx, autoplay){
     if(!bgm || !PLAYLIST[idx]) return;
     currentTrackIndex = idx;
+    bgm.loop = false;
     bgm.src = PLAYLIST[idx].src;
     bgm.load();
     renderPlaylist();
     if(autoplay){
       bgm.volume=0.55;
-      bgm.play().then(syncBgmUI).catch(()=>{});
+      const p = bgm.play();
+      if(p && typeof p.then === 'function'){
+        p.then(()=>{
+          removeAutoplayUnlock();
+          syncBgmUI();
+        }).catch(()=>{
+          syncBgmUI();
+        });
+      }else{
+        syncBgmUI();
+      }
     }else{
       syncBgmUI();
     }
@@ -998,11 +1063,76 @@
 
   function toggleBgm(){
     if(!bgm) return;
+    removeAutoplayUnlock();
     if(bgm.paused){
+      userPausedBgm = false;
+      bgm.loop = false;
       bgm.volume=0.55;
       bgm.play().then(syncBgmUI).catch(()=>{});
     }else{
-      bgm.pause();syncBgmUI();
+      userPausedBgm = true;
+      bgm.pause();
+      syncBgmUI();
+    }
+  }
+
+  function onFirstUserGesture(e){
+    if(userPausedBgm || !bgm) {
+      removeAutoplayUnlock();
+      return;
+    }
+    // 如果首次点击正好点在播放/暂停或歌单切歌按钮上，由按钮自身处理
+    if(e && e.target && e.target.closest && e.target.closest('#bgmDockBtn, #bgmBtn, .track-item')){
+      removeAutoplayUnlock();
+      return;
+    }
+    if(bgm.paused){
+      bgm.loop = false;
+      bgm.volume = 0.55;
+      bgm.play().then(()=>{
+        removeAutoplayUnlock();
+        syncBgmUI();
+      }).catch(()=>{});
+    }else{
+      removeAutoplayUnlock();
+    }
+  }
+
+  function attachAutoplayUnlock(){
+    if(unlockListenersAttached) return;
+    unlockListenersAttached = true;
+    document.addEventListener('pointerdown', onFirstUserGesture, true);
+    document.addEventListener('touchstart', onFirstUserGesture, true);
+    document.addEventListener('click', onFirstUserGesture, true);
+    document.addEventListener('keydown', onFirstUserGesture, true);
+  }
+
+  function removeAutoplayUnlock(){
+    if(!unlockListenersAttached) return;
+    unlockListenersAttached = false;
+    document.removeEventListener('pointerdown', onFirstUserGesture, true);
+    document.removeEventListener('touchstart', onFirstUserGesture, true);
+    document.removeEventListener('click', onFirstUserGesture, true);
+    document.removeEventListener('keydown', onFirstUserGesture, true);
+  }
+
+  function tryAutoPlayBgm2(){
+    if(!bgm || !PLAYLIST[0] || userPausedBgm) return;
+    currentTrackIndex = 0;
+    bgm.loop = false;
+    bgm.src = PLAYLIST[0].src; // bgm2.mp3
+    bgm.volume = 0.55;
+    renderPlaylist();
+    const playPromise = bgm.play();
+    if(playPromise && typeof playPromise.then === 'function'){
+      playPromise.then(()=>{
+        removeAutoplayUnlock();
+        syncBgmUI();
+      }).catch(()=>{
+        // 浏览器策略拦截无交互自动播放时，首次触屏/点击即自动开始播放 bgm2
+        attachAutoplayUnlock();
+        syncBgmUI();
+      });
     }
   }
 
@@ -1012,8 +1142,9 @@
     bgm.addEventListener('play',syncBgmUI);
     bgm.addEventListener('pause',syncBgmUI);
     bgm.addEventListener('ended',()=>{
-      const next=(currentTrackIndex+1)%PLAYLIST.length;
-      selectTrack(next,true);
+      // 按歌单顺序轮播：bgm2 -> bgm3 -> bgm4 -> bgm5 -> bgm2
+      const next = (currentTrackIndex + 1) % PLAYLIST.length;
+      selectTrack(next, true);
     });
   }
   if(playlistToggle && playlistPanel){
@@ -1022,9 +1153,16 @@
     });
   }
 
-  if(bgm && PLAYLIST[0]) bgm.src = PLAYLIST[0].src;
-  renderPlaylist();
+  // 微信内置浏览器自动播放兼容
+  document.addEventListener('WeixinJSBridgeReady', ()=>{
+    if(bgm && bgm.paused && !userPausedBgm){
+      tryAutoPlayBgm2();
+    }
+  }, false);
 
+  tryAutoPlayBgm2();
+
+  /* ===== 星空背景与专辑封面 ===== */
   for(let i=0;i<65;i++){
     const s=document.createElement('div');s.className='star';
     const sz=(Math.random()*2.2+.8).toFixed(1);
@@ -1072,6 +1210,7 @@
   function showToast(msg){toastMsg.textContent=msg;toastEl.classList.add('show');}
   toastClose.addEventListener('click',()=>toastEl.classList.remove('show'));
 
+  /* ===== 抽完 12 张后的黑屏逐字字幕 -> 字幕淡出消失 -> 蝴蝶登场（烟花始终持续不断） ===== */
   let blackoutTriggered=false;
   let blackoutFadeTimer=null;
   let blackoutEndTimer=null;
@@ -1082,7 +1221,7 @@
     typeTimers = [];
   }
 
-  function clearBlackout(){
+  function clearBlackoutOnly(){
     clearTypeTimers();
     if(blackoutFadeTimer){
       clearTimeout(blackoutFadeTimer);
@@ -1104,6 +1243,7 @@
       blackoutOverlay.classList.remove('show','fade-out');
       blackoutOverlay.style.display = 'none';
     }
+    // 注意：此处绝不停止烟花和蝴蝶！烟花持续燃放至退出链接。
   }
 
   function revealMainDesk(){
@@ -1121,9 +1261,9 @@
   function startBlackoutSequence(){
     if(blackoutTriggered) return;
     blackoutTriggered = true;
-    clearBlackout();
+    clearBlackoutOnly();
 
-    // 1. 显示纯黑幕布与逐字字幕层
+    // 1. 显示黑屏幕布与逐字字幕层
     if(blackoutBackdrop){
       blackoutBackdrop.style.display = 'block';
       blackoutBackdrop.classList.remove('fade-out');
@@ -1135,7 +1275,7 @@
       blackoutOverlay.classList.add('show');
     }
 
-    // 2. 提前把四行字幕拆成逐字 span，确保排版位置稳定不跳动
+    // 2. 拆分为逐字 span
     const allSpans = [];
     BLACKOUT_LINES.forEach((item, lineIdx)=>{
       const el = $(item.id);
@@ -1151,8 +1291,8 @@
       });
     });
 
-    // 3. 第 0ms：常驻透明烟花与字幕首字同时显现
-    startCelebrationFireworks();
+    // 3. 第 0ms：常驻烟花与字幕首字同时显现
+    startPersistentFireworks();
 
     let delay = 0;
     let prevLineIdx = 0;
@@ -1172,15 +1312,7 @@
       delay += entry.isSpace ? 35 : 68;
     });
 
-    // 切换到 bgm5
-    const idx5 = PLAYLIST.findIndex(t => t.src.includes('bgm5'));
-    if(idx5 >= 0){
-      selectTrack(idx5, true);
-    }else if(PLAYLIST.length){
-      selectTrack(0, true);
-    }
-
-    // 4. 字幕全部显完并停留片刻后平滑淡出；恢复主桌面可见
+    // 4. 字幕全部显完并停留片刻后平滑淡出，同步显露主桌面（烟花继续燃放）
     const fadeStartMs = Math.max(4300, delay + 1000);
     blackoutFadeTimer = setTimeout(()=>{
       revealMainDesk();
@@ -1194,9 +1326,9 @@
       }
     }, fadeStartMs);
 
-    // 5. 字幕彻底淡出消失的瞬间，关闭黑屏与字幕层，两只蓝色线稿蝴蝶从两侧登场，与烟花一同常驻
+    // 5. 字幕彻底淡出消失的瞬间：仅移除黑屏与字幕层，烟花保持常驻，并正式放飞两只蓝线蝴蝶
     blackoutEndTimer = setTimeout(()=>{
-      clearBlackout();
+      clearBlackoutOnly();
       launchButterflies();
     }, fadeStartMs + 760);
   }
@@ -1402,8 +1534,8 @@
     if(isAnimating)return;
     drawnMap.clear();
     blackoutTriggered = false;
-    clearBlackout();
-    stopCelebration();
+    clearBlackoutOnly();
+    stopAllEffects();
     if(nyGlow) nyGlow.classList.remove('active');
     renderShelves();
   });
