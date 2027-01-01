@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Written in 2026 · Opened in 2027</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@300;400;500&display=swap');
   :root{
@@ -24,7 +25,6 @@
   .star{position:absolute;border-radius:50%;background:#fff;opacity:.4;animation:twinkle var(--dur,4s) ease-in-out infinite}
   @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.9)}50%{opacity:.95;transform:scale(1.2)}}
 
-  /* 左上角音乐 + 歌单按钮纵向排列 */
   .bgm-dock{
     position:absolute;top:14px;left:14px;z-index:80;
     display:flex;flex-direction:column;align-items:flex-start;gap:6px;
@@ -85,7 +85,6 @@
     opacity:0;transition:opacity 1.8s ease}
   .newyear-glow.active{opacity:1}
 
-  /* 两侧背景鲸鱼 */
   .side-whales{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;}
   .side-whale{position:absolute;opacity:.28;filter:drop-shadow(0 0 6px rgba(216,199,255,.35));animation:sideDrift 12s ease-in-out infinite;}
   .side-whale svg{width:100%;height:100%;display:block;}
@@ -97,7 +96,6 @@
   .side-whale.w6{right:-12px;top:83%;width:66px;height:33px;opacity:.19;animation-duration:18s;animation-direction:reverse;}
   @keyframes sideDrift{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 
-  /* 顶部主鲸鱼 */
   #whale-layer{position:absolute;inset:0;pointer-events:none;z-index:30}
   #whale-wrap{
     position:absolute;top:5.5%;left:50%;width:140px;height:70px;
@@ -128,7 +126,6 @@
   .reset-btn{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.38);color:var(--lavender);
     padding:7px 18px;border-radius:999px;font-size:12px;letter-spacing:.1em;cursor:pointer;font-family:var(--font-zh-serif)}
 
-  /* 北斗七星 */
   .dipper-zone{
     position:relative;z-index:9;height:76px;margin:0 16px 2px;
     display:flex;align-items:center;justify-content:center;
@@ -236,6 +233,23 @@
   .toast-msg{font-size:14px;line-height:1.85;color:#f4effd;margin-bottom:14px}
   .toast-close{appearance:none;background:transparent;border:1px solid rgba(216,199,255,.4);
     color:var(--lavender);padding:6px 20px;border-radius:999px;font-size:12px;cursor:pointer;font-family:var(--font-zh-serif)}
+
+  /* 图片预览弹层 */
+  .img-preview-mask{
+    position:fixed;inset:0;z-index:200;background:rgba(8,5,16,.88);
+    display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;
+  }
+  .img-preview-mask.show{display:flex}
+  .img-preview-mask img{
+    max-width:92vw;max-height:70vh;border-radius:12px;
+    box-shadow:0 16px 42px rgba(0,0,0,.6);background:#fff;
+  }
+  .img-preview-tip{font-size:12px;color:var(--lavender-soft);text-align:center;line-height:1.7}
+  .img-preview-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .img-preview-btn{
+    appearance:none;background:rgba(255,255,255,.1);border:1px solid rgba(216,199,255,.4);
+    color:#f3eefc;font-family:var(--font-zh-serif);font-size:12px;padding:8px 16px;border-radius:999px;cursor:pointer;
+  }
 </style>
 </head>
 <body>
@@ -372,6 +386,7 @@
       <button class="ctrl-btn" id="backDeskBtn">返回桌面</button>
       <button class="ctrl-btn primary" id="drawAgainBtn">再次抽选</button>
       <button class="ctrl-btn" id="bgmBtn">播放音乐</button>
+      <button class="ctrl-btn" id="saveCardBtn">保存图片</button>
     </div>
   </div>
   <div id="toast">
@@ -379,6 +394,17 @@
     <button class="toast-close" id="toastClose">知道了</button>
   </div>
 </div>
+
+<!-- 图片预览弹层 -->
+<div class="img-preview-mask" id="imgPreviewMask">
+  <img id="imgPreview" alt="新年星海唱片">
+  <div class="img-preview-tip">长按图片 → 保存到相册<br>若无法长按，请点“下载图片”</div>
+  <div class="img-preview-actions">
+    <button class="img-preview-btn" id="imgDownloadBtn">下载图片</button>
+    <button class="img-preview-btn" id="imgCloseBtn">关闭</button>
+  </div>
+</div>
+
 <script>
 (function(){
   function parseConfig(){
@@ -458,10 +484,11 @@
   const stageOverlay=$('stage-overlay'),albumScene=$('albumScene'),lidFront=$('lidFront');
   const discWrap=$('discWrap'),discTitle=$('discTitle'),lyricText=$('lyricText'),lyricSource=$('lyricSource');
   const charLetter=$('charLetter'),charSign=$('charSign'),readingArea=$('readingArea');
-  const stageControls=$('stageControls'),closeLidBtn=$('closeLidBtn'),backDeskBtn=$('backDeskBtn'),drawAgainBtn=$('drawAgainBtn'),bgmBtn=$('bgmBtn');
+  const stageControls=$('stageControls'),closeLidBtn=$('closeLidBtn'),backDeskBtn=$('backDeskBtn'),drawAgainBtn=$('drawAgainBtn'),bgmBtn=$('bgmBtn'),saveCardBtn=$('saveCardBtn');
   const toastEl=$('toast'),toastMsg=$('toastMsg'),toastClose=$('toastClose');
   const bgm=$('bgm'),bgmDockBtn=$('bgmDockBtn'),bgmDockText=$('bgmDockText');
   const playlistToggle=$('playlistToggle'),playlistPanel=$('playlistPanel'),playlistTracks=$('playlistTracks');
+  const imgPreviewMask=$('imgPreviewMask'),imgPreview=$('imgPreview'),imgDownloadBtn=$('imgDownloadBtn'),imgCloseBtn=$('imgCloseBtn');
 
   let currentTrackIndex = 0;
 
@@ -690,6 +717,47 @@
         if(undrawn.length>0)runDrawSequence();
       }
     },1050);
+  }
+
+  if(saveCardBtn){
+    saveCardBtn.addEventListener('click', async ()=>{
+      if(typeof html2canvas === 'undefined'){
+        showToast('保存图片组件未加载，请联网后重试。');
+        return;
+      }
+      try{
+        saveCardBtn.textContent='生成中…';
+        const target = document.querySelector('.album-box-scene.opened') || albumScene;
+        const canvas = await html2canvas(target, {
+          backgroundColor: null,
+          scale: 2,
+          useCORS: true,
+          allowTaint: true
+        });
+        const dataUrl = canvas.toDataURL('image/png');
+        if(imgPreview) imgPreview.src = dataUrl;
+        if(imgPreviewMask) imgPreviewMask.classList.add('show');
+        if(imgDownloadBtn){
+          imgDownloadBtn.onclick = ()=>{
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = '新年星海唱片.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          };
+        }
+      }catch(e){
+        showToast('生成图片失败，请稍后重试。');
+      }finally{
+        saveCardBtn.textContent='保存图片';
+      }
+    });
+  }
+  if(imgCloseBtn){
+    imgCloseBtn.addEventListener('click',()=>{
+      if(imgPreviewMask) imgPreviewMask.classList.remove('show');
+    });
   }
 
   drawBtn.addEventListener('click',runDrawSequence);
