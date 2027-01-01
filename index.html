@@ -241,7 +241,7 @@
   .img-preview-mask.show{display:flex}
   .img-preview-mask img{
     max-width:92vw;max-height:70vh;border-radius:12px;
-    box-shadow:0 16px 42px rgba(0,0,0,.6);background:#fff;
+    box-shadow:0 16px 42px rgba(0,0,0,.6);background:#191329;
   }
   .img-preview-tip{font-size:12px;color:var(--lavender-soft);text-align:center;line-height:1.7}
   .img-preview-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -250,29 +250,36 @@
     color:#f3eefc;font-family:var(--font-zh-serif);font-size:12px;padding:8px 16px;border-radius:999px;cursor:pointer;
   }
 
+  /* 离屏长图渲染容器：不设 opacity:0，避免 html2canvas 截出透明白图 */
   #captureStage{
-    position:fixed;left:-9999px;top:0;width:390px;z-index:-1;
-    pointer-events:none;opacity:0;
+    position:absolute;left:-9999px;top:0;width:390px;z-index:-1;
+    pointer-events:none;
   }
   #captureStage .capture-box{
-    width:100%;background:var(--card-bg);
-    border:1px solid rgba(216,199,255,.24);border-radius:12px;
+    width:390px;background:#191329;
+    border:1px solid rgba(216,199,255,.28);border-radius:12px;
     box-shadow:none;overflow:visible;height:auto;
-    display:flex;flex-direction:column;
+    display:flex;flex-direction:column;color:#f4effd;
+    font-family:var(--font-zh-serif);
   }
-  #captureStage .disc-tray{padding:18px 16px 12px;}
-  #captureStage .disc-wrap{width:118px;height:118px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.55);animation:none;}
-  #captureStage .disc-album-title{margin-top:8px;font-family:var(--font-date);font-size:12px;letter-spacing:.12em;color:var(--lavender);text-align:center;}
+  #captureStage .disc-tray{
+    padding:20px 16px 14px;
+    background:radial-gradient(circle at 50% 50%,rgba(216,199,255,.14),transparent 72%);
+    border-bottom:1px solid rgba(216,199,255,.16);
+    display:flex;flex-direction:column;align-items:center;
+  }
+  #captureStage .disc-wrap{width:118px;height:118px;border-radius:50%;box-shadow:0 8px 22px rgba(0,0,0,.55);animation:none;overflow:hidden;}
+  #captureStage .disc-album-title{margin-top:10px;font-family:var(--font-date);font-size:12px;letter-spacing:.12em;color:var(--lavender);text-align:center;}
   #captureStage .capture-reading{
     overflow:visible;height:auto;max-height:none;
-    padding:18px 20px 26px;
+    padding:18px 20px 28px;
   }
-  #captureStage .lyric-block{margin-bottom:20px;padding-bottom:16px;border-bottom:1px dashed rgba(216,199,255,.2)}
+  #captureStage .lyric-block{margin-bottom:20px;padding-bottom:16px;border-bottom:1px dashed rgba(216,199,255,.24)}
   #captureStage .lyric-text{font-family:var(--font-zh-serif);font-style:italic;font-size:15px;line-height:1.8;color:var(--gold-soft);margin:0 0 8px}
   #captureStage .lyric-source{font-size:12px;color:var(--lavender-soft);text-align:right}
-  #captureStage .char-letter{font-family:var(--font-zh-serif);font-size:15px;line-height:1.95;color:#f4effd;white-space:pre-line;letter-spacing:.03em}
-  #captureStage .char-sign{margin-top:18px;text-align:right;color:var(--lavender)}
-  #captureStage .char-sign .sign-en{display:block;font-family:var(--font-en-script);font-size:34px;line-height:1.15;letter-spacing:.02em;color:#f3e4c6}
+  #captureStage .char-letter{font-family:var(--font-zh-serif);font-size:15px;line-height:1.95;color:#f4effd;white-space:pre-line;letter-spacing:.03em;word-break:break-word}
+  #captureStage .char-sign{margin-top:20px;text-align:right;color:var(--lavender)}
+  #captureStage .char-sign .sign-en{display:block;font-family:var(--font-en-script);font-size:34px;line-height:1.2;letter-spacing:.02em;color:#f3e4c6}
   #captureStage .char-sign .sign-zh{display:block;font-family:var(--font-zh-serif);font-size:13px;letter-spacing:.12em;color:var(--lavender-soft);margin-top:4px}
 
   /* 1. 黑屏幕布层（z:194）：仅在字幕期间显示，随字幕一起平滑淡出 */
@@ -1081,7 +1088,6 @@
       removeAutoplayUnlock();
       return;
     }
-    // 如果首次点击正好点在播放/暂停或歌单切歌按钮上，由按钮自身处理
     if(e && e.target && e.target.closest && e.target.closest('#bgmDockBtn, #bgmBtn, .track-item')){
       removeAutoplayUnlock();
       return;
@@ -1129,7 +1135,6 @@
         removeAutoplayUnlock();
         syncBgmUI();
       }).catch(()=>{
-        // 浏览器策略拦截无交互自动播放时，首次触屏/点击即自动开始播放 bgm2
         attachAutoplayUnlock();
         syncBgmUI();
       });
@@ -1153,7 +1158,6 @@
     });
   }
 
-  // 微信内置浏览器自动播放兼容
   document.addEventListener('WeixinJSBridgeReady', ()=>{
     if(bgm && bgm.paused && !userPausedBgm){
       tryAutoPlayBgm2();
@@ -1196,7 +1200,7 @@
     </svg>`;
   }
   function makeDiscSVG(a){
-    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+    return `<svg width="118" height="118" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
       <defs><radialGradient id="d_${a.id}" cx="35%" cy="35%" r="70%">
         <stop offset="0%" stop-color="#fff" stop-opacity=".35"/>
         <stop offset="45%" stop-color="${a.c2}"/><stop offset="100%" stop-color="${a.c1}"/>
@@ -1243,7 +1247,6 @@
       blackoutOverlay.classList.remove('show','fade-out');
       blackoutOverlay.style.display = 'none';
     }
-    // 注意：此处绝不停止烟花和蝴蝶！烟花持续燃放至退出链接。
   }
 
   function revealMainDesk(){
@@ -1263,7 +1266,6 @@
     blackoutTriggered = true;
     clearBlackoutOnly();
 
-    // 1. 显示黑屏幕布与逐字字幕层
     if(blackoutBackdrop){
       blackoutBackdrop.style.display = 'block';
       blackoutBackdrop.classList.remove('fade-out');
@@ -1275,7 +1277,6 @@
       blackoutOverlay.classList.add('show');
     }
 
-    // 2. 拆分为逐字 span
     const allSpans = [];
     BLACKOUT_LINES.forEach((item, lineIdx)=>{
       const el = $(item.id);
@@ -1291,7 +1292,6 @@
       });
     });
 
-    // 3. 第 0ms：常驻烟花与字幕首字同时显现
     startPersistentFireworks();
 
     let delay = 0;
@@ -1312,7 +1312,6 @@
       delay += entry.isSpace ? 35 : 68;
     });
 
-    // 4. 字幕全部显完并停留片刻后平滑淡出，同步显露主桌面（烟花继续燃放）
     const fadeStartMs = Math.max(4300, delay + 1000);
     blackoutFadeTimer = setTimeout(()=>{
       revealMainDesk();
@@ -1326,7 +1325,6 @@
       }
     }, fadeStartMs);
 
-    // 5. 字幕彻底淡出消失的瞬间：仅移除黑屏与字幕层，烟花保持常驻，并正式放飞两只蓝线蝴蝶
     blackoutEndTimer = setTimeout(()=>{
       clearBlackoutOnly();
       launchButterflies();
@@ -1449,51 +1447,106 @@
     },1050);
   }
 
+  /* ===== 保存完整寄语长图（包含唱片、标题、歌词、完整正文与署名） ===== */
   if(saveCardBtn){
     saveCardBtn.addEventListener('click', async ()=>{
       if(typeof html2canvas === 'undefined'){
         showToast('保存图片组件未加载，请联网后重试。');
         return;
       }
+      const captureStage = document.getElementById('captureStage');
       try{
-        saveCardBtn.textContent='生成中…';
+        saveCardBtn.textContent='正在生成…';
 
-        const captureStage = document.getElementById('captureStage');
         const currentTitle = discTitle.textContent || '';
         const currentLyricText = lyricText.textContent || '';
         const currentLyricSource = lyricSource.textContent || '';
         const currentLetter = charLetter.textContent || '';
         const currentSignHTML = charSign.innerHTML || '';
 
-        captureStage.innerHTML = `
-          <div class="capture-box">
-            <div class="disc-tray">
-              <div class="disc-wrap">${discWrap.innerHTML}</div>
-              <div class="disc-album-title">${currentTitle}</div>
-            </div>
-            <div class="capture-reading">
-              <div class="lyric-block">
-                <p class="lyric-text">${currentLyricText}</p>
-                <div class="lyric-source">${currentLyricSource}</div>
-              </div>
-              <div class="char-letter">${currentLetter}</div>
-              <div class="char-sign">${currentSignHTML}</div>
-            </div>
-          </div>
-        `;
+        captureStage.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'capture-box';
 
-        await new Promise(r=>setTimeout(r,120));
+        const tray = document.createElement('div');
+        tray.className = 'disc-tray';
+        const discDiv = document.createElement('div');
+        discDiv.className = 'disc-wrap';
+        discDiv.innerHTML = discWrap.innerHTML;
+        const svgEl = discDiv.querySelector('svg');
+        if(svgEl){
+          svgEl.setAttribute('width', '118');
+          svgEl.setAttribute('height', '118');
+        }
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'disc-album-title';
+        titleDiv.textContent = currentTitle;
+        tray.appendChild(discDiv);
+        tray.appendChild(titleDiv);
 
-        const canvas = await html2canvas(captureStage, {
-          backgroundColor: null,
+        const reading = document.createElement('div');
+        reading.className = 'capture-reading';
+
+        const lyricBlk = document.createElement('div');
+        lyricBlk.className = 'lyric-block';
+        const lyricP = document.createElement('p');
+        lyricP.className = 'lyric-text';
+        lyricP.textContent = currentLyricText;
+        const lyricSrc = document.createElement('div');
+        lyricSrc.className = 'lyric-source';
+        lyricSrc.textContent = currentLyricSource;
+        lyricBlk.appendChild(lyricP);
+        lyricBlk.appendChild(lyricSrc);
+
+        const letterDiv = document.createElement('div');
+        letterDiv.className = 'char-letter';
+        letterDiv.textContent = currentLetter;
+
+        const signDiv = document.createElement('div');
+        signDiv.className = 'char-sign';
+        signDiv.innerHTML = currentSignHTML;
+
+        reading.appendChild(lyricBlk);
+        reading.appendChild(letterDiv);
+        reading.appendChild(signDiv);
+
+        box.appendChild(tray);
+        box.appendChild(reading);
+        captureStage.appendChild(box);
+
+        // 等待字体与所有图片资源加载完成
+        if(document.fonts && document.fonts.ready){
+          await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]);
+        }
+        const imgs = captureStage.querySelectorAll('img');
+        await Promise.all(Array.from(imgs).map(img => {
+          if(!img.complete){
+            return new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
+          }
+          return Promise.resolve();
+        }));
+
+        // 等待两帧确保布局与真实高度完全撑开
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const fullW = box.offsetWidth || 390;
+        const fullH = Math.ceil(box.scrollHeight);
+
+        const canvas = await html2canvas(box, {
+          backgroundColor: '#191329',
           scale: 2,
           useCORS: true,
           allowTaint: true,
-          windowWidth: 390,
-          windowHeight: captureStage.scrollHeight + 40
+          logging: false,
+          width: fullW,
+          height: fullH,
+          windowWidth: fullW,
+          windowHeight: fullH + 40,
+          scrollX: 0,
+          scrollY: 0
         });
 
-        captureStage.innerHTML='';
+        captureStage.innerHTML = '';
 
         const dataUrl = canvas.toDataURL('image/png');
         if(imgPreview) imgPreview.src = dataUrl;
@@ -1509,8 +1562,7 @@
           };
         }
       }catch(e){
-        const captureStage = document.getElementById('captureStage');
-        if(captureStage) captureStage.innerHTML='';
+        if(captureStage) captureStage.innerHTML = '';
         showToast('生成图片失败，请稍后重试。');
       }finally{
         saveCardBtn.textContent='保存图片';
