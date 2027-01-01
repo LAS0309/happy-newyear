@@ -275,38 +275,36 @@
   #captureStage .char-sign .sign-en{display:block;font-family:var(--font-en-script);font-size:34px;line-height:1.15;letter-spacing:.02em;color:#f3e4c6}
   #captureStage .char-sign .sign-zh{display:block;font-family:var(--font-zh-serif);font-size:13px;letter-spacing:.12em;color:var(--lavender-soft);margin-top:4px}
 
-  /* 黑屏彩蛋层：纯黑底 + 烟花画布(z:1) + 字幕内容(z:2) */
-  .blackout-overlay{
-    position:fixed;inset:0;z-index:196;background:#000;
-    display:none;align-items:center;justify-content:center;
-    flex-direction:column;text-align:center;padding:24px;
-    pointer-events:auto;
+  /* 全程透明、不拦截任何点击的常驻烟花 + 蓝色线稿蝴蝶层 */
+  #celebrationLayer{
+    position:fixed;inset:0;width:100%;height:100%;
+    pointer-events:none;z-index:65;overflow:hidden;
+    display:none;
   }
-  .blackout-overlay.show{display:flex}
-  .blackout-fireworks{
+  #celebrationLayer.active{display:block;}
+  #fwCanvas{
     position:absolute;inset:0;width:100%;height:100%;
-    z-index:1;pointer-events:none;display:block;
+    pointer-events:none;display:block;
   }
-  .blackout-content{
-    position:relative;z-index:2;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  .bf-unit{
+    position:absolute;left:0;top:0;
+    width:54px;height:54px;
+    pointer-events:none;
+    will-change:transform,opacity;
+    opacity:0;
+    transition:opacity .6s ease;
+    perspective:240px;
   }
-  .blackout-group{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:4px;margin-bottom:18px;
+  .bf-unit.visible{opacity:1;}
+  .bf-svg{
+    width:100%;height:100%;overflow:visible;display:block;
+    filter:drop-shadow(0 0 6px rgba(108,196,255,.78)) drop-shadow(0 0 14px rgba(82,164,255,.4));
   }
-  .blackout-line{
-    position:relative;z-index:5;
-    font-family:var(--font-zh-serif);
-    font-size:17px;line-height:1.7;letter-spacing:.06em;
-    color:#f3eefc;font-style:italic;
-    opacity:0;transform:translateY(6px);
-    transition:opacity .7s ease, transform .7s ease;
-    text-shadow:0 0 16px rgba(216,199,255,.45);
+  .bf-wing-l,.bf-wing-r{
+    transform-origin:60px 58px;
+    transform-box:view-box;
+    will-change:transform;
   }
-  .blackout-line.show{opacity:1;transform:translateY(0)}
-  .blackout-line.ko{color:#e8dcff}
-  .blackout-line.zh{color:#f3e4c6;font-size:16px}
 </style>
 </head>
 <body>
@@ -463,17 +461,60 @@
 
 <div id="captureStage"></div>
 
-<div class="blackout-overlay" id="blackoutOverlay">
-  <canvas class="blackout-fireworks" id="blackoutFireworksCanvas"></canvas>
-  <div class="blackout-content">
-    <div class="blackout-group">
-      <div class="blackout-line ko" id="boLine1Ko">텅 빈 듯한 밤이 오면</div>
-      <div class="blackout-line zh" id="boLine1Zh">每当那空荡荡的夜晚来临</div>
-    </div>
-    <div class="blackout-group">
-      <div class="blackout-line ko" id="boLine2Ko">이렇게 또 너를 불러</div>
-      <div class="blackout-line zh" id="boLine2Zh">我便这样一遍遍呼唤你的姓名</div>
-    </div>
+<!-- 抽完12张专辑后的常驻烟花 + 两只蓝色线稿蝴蝶（全程 pointer-events: none） -->
+<div id="celebrationLayer" aria-hidden="true">
+  <canvas id="fwCanvas"></canvas>
+
+  <div class="bf-unit" id="bfLeft">
+    <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="bf-wing-l">
+        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#7CCBFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#7CCBFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M54 54 C40 38, 24 32, 16 38" stroke="#B6E4FF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
+        <path d="M52 58 C36 52, 24 50, 18 46" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
+        <path d="M54 64 C40 70, 31 78, 27 86" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
+        <path d="M35 38 C28 40, 26 46, 33 48 C40 49, 43 42, 35 38 Z" stroke="#D8F2FF" stroke-width=".8" stroke-opacity=".7"/>
+      </g>
+      <g class="bf-wing-r">
+        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#7CCBFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#7CCBFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M66 54 C80 38, 96 32, 104 38" stroke="#B6E4FF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
+        <path d="M68 58 C84 52, 96 50, 102 46" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
+        <path d="M66 64 C80 70, 89 78, 93 86" stroke="#B6E4FF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
+        <path d="M85 38 C92 40, 94 46, 87 48 C80 49, 77 42, 85 38 Z" stroke="#D8F2FF" stroke-width=".8" stroke-opacity=".7"/>
+      </g>
+      <path d="M60 44 C58.5 54, 58.5 68, 60 80 C61.5 68, 61.5 54, 60 44 Z" stroke="#C8EBFF" stroke-width="1.35" stroke-linejoin="round"/>
+      <path d="M59 45 C55 34, 50 28, 46 26" stroke="#A6DCFF" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M61 45 C65 34, 70 28, 74 26" stroke="#A6DCFF" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="46" cy="26" r="1.2" fill="#D8F2FF"/>
+      <circle cx="74" cy="26" r="1.2" fill="#D8F2FF"/>
+    </svg>
+  </div>
+
+  <div class="bf-unit" id="bfRight">
+    <svg class="bf-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="bf-wing-l">
+        <path d="M58 55 C46 28, 18 14, 10 34 C4 48, 22 60, 56 60" stroke="#62B8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56 61 C32 63, 16 74, 22 90 C28 102, 48 94, 57 74" stroke="#62B8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M54 54 C40 38, 24 32, 16 38" stroke="#A8DCFF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
+        <path d="M52 58 C36 52, 24 50, 18 46" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
+        <path d="M54 64 C40 70, 31 78, 27 86" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
+        <path d="M35 38 C28 40, 26 46, 33 48 C40 49, 43 42, 35 38 Z" stroke="#D2EEFF" stroke-width=".8" stroke-opacity=".7"/>
+      </g>
+      <g class="bf-wing-r">
+        <path d="M62 55 C74 28, 102 14, 110 34 C116 48, 98 60, 64 60" stroke="#62B8FF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 61 C88 63, 104 74, 98 90 C92 102, 72 94, 63 74" stroke="#62B8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M66 54 C80 38, 96 32, 104 38" stroke="#A8DCFF" stroke-width=".95" stroke-opacity=".85" stroke-linecap="round"/>
+        <path d="M68 58 C84 52, 96 50, 102 46" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".72" stroke-linecap="round"/>
+        <path d="M66 64 C80 70, 89 78, 93 86" stroke="#A8DCFF" stroke-width=".85" stroke-opacity=".75" stroke-linecap="round"/>
+        <path d="M85 38 C92 40, 94 46, 87 48 C80 49, 77 42, 85 38 Z" stroke="#D2EEFF" stroke-width=".8" stroke-opacity=".7"/>
+      </g>
+      <path d="M60 44 C58.5 54, 58.5 68, 60 80 C61.5 68, 61.5 54, 60 44 Z" stroke="#BCE4FF" stroke-width="1.35" stroke-linejoin="round"/>
+      <path d="M59 45 C55 34, 50 28, 46 26" stroke="#99D4FF" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M61 45 C65 34, 70 28, 74 26" stroke="#99D4FF" stroke-width="1.1" stroke-linecap="round"/>
+      <circle cx="46" cy="26" r="1.2" fill="#D2EEFF"/>
+      <circle cx="74" cy="26" r="1.2" fill="#D2EEFF"/>
+    </svg>
   </div>
 </div>
 
@@ -550,9 +591,9 @@
   const drawnMap=new Map();
   const $=id=>document.getElementById(id);
   const starsEl=$('stars'),nyGlow=$('nyGlow');
-  const headerEl=$('header'),nyNoteEl=$('nyNote'),dipperZone=$('dipperZone');
-  const actionBar=$('actionBar'),drawBtn=$('drawBtn'),allDoneBox=$('allDoneBox'),resetBtn=$('resetBtn');
-  const deskStage=$('deskStage'),undrawnRow=$('undrawnRow'),drawnRow=$('drawnRow'),drawnEmpty=$('drawnEmpty');
+  const nyNoteEl=$('nyNote');
+  const drawBtn=$('drawBtn'),allDoneBox=$('allDoneBox'),resetBtn=$('resetBtn');
+  const undrawnRow=$('undrawnRow'),drawnRow=$('drawnRow'),drawnEmpty=$('drawnEmpty');
   const remainCount=$('remainCount'),drawnCount=$('drawnCount');
   const stageOverlay=$('stage-overlay'),albumScene=$('albumScene'),lidFront=$('lidFront');
   const discWrap=$('discWrap'),discTitle=$('discTitle'),lyricText=$('lyricText'),lyricSource=$('lyricSource');
@@ -563,115 +604,270 @@
   const playlistToggle=$('playlistToggle'),playlistPanel=$('playlistPanel'),playlistTracks=$('playlistTracks');
   const imgPreviewMask=$('imgPreviewMask'),imgPreview=$('imgPreview'),imgDownloadBtn=$('imgDownloadBtn'),imgCloseBtn=$('imgCloseBtn');
 
-  const blackoutOverlay=$('blackoutOverlay');
-  const boLine1Ko=$('boLine1Ko');
-  const boLine1Zh=$('boLine1Zh');
-  const boLine2Ko=$('boLine2Ko');
-  const boLine2Zh=$('boLine2Zh');
-  const blackoutFireworksCanvas=$('blackoutFireworksCanvas');
-  const bfwCtx=blackoutFireworksCanvas ? blackoutFireworksCanvas.getContext('2d') : null;
-  let bfwRunning=false, bfwParticles=[], bfwLast=0, bfwTimer=0, bfwRafId=null;
+  /* ===== 抽完 12 张后的常驻烟花 + 两只蓝色线稿蝴蝶（∞型循环飞行） ===== */
+  const celebrationLayer = $('celebrationLayer');
+  const fwCanvas = $('fwCanvas');
+  const fwCtx = fwCanvas ? fwCanvas.getContext('2d') : null;
+  const bfLeftEl = $('bfLeft');
+  const bfRightEl = $('bfRight');
 
-  function resizeFireworks(){
-    if(blackoutFireworksCanvas){
-      blackoutFireworksCanvas.width = window.innerWidth;
-      blackoutFireworksCanvas.height = window.innerHeight;
-    }
+  let celebrationRunning = false;
+  let celebrationRafId = null;
+  let celebrationStartTs = 0;
+  let celebrationLastTs = 0;
+  let fwSpawnAcc = 0;
+  let fwParticles = [];
+  let butterflies = [];
+
+  function resizeCelebration(){
+    if(!fwCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    fwCanvas.width = Math.floor(w * dpr);
+    fwCanvas.height = Math.floor(h * dpr);
+    if(fwCtx) fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  window.addEventListener('resize', resizeFireworks);
+  window.addEventListener('resize', resizeCelebration);
 
-  function spawnFireworkOn(ctxParticles, w, h){
-    const x = w * (0.15 + Math.random() * 0.7);
-    const y = h * (0.12 + Math.random() * 0.45);
+  function spawnFirework(){
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const x = w * (0.14 + Math.random() * 0.72);
+    const y = h * (0.10 + Math.random() * 0.44);
     const palette = [
-      '#f3e8ff','#e8dcff','#d8c7ff',
-      '#f6efe2','#f3e4c6','#fff6e8',
-      '#ffd9ec','#e9d5ff','#ffffff'
+      '#f3e8ff','#e4d4ff','#c8b6ff',
+      '#f6e9cc','#fff3d6','#ffd9ec',
+      '#9ad8ff','#b9e5ff','#ffffff'
     ];
-    const baseColor = palette[Math.floor(Math.random()*palette.length)];
-    const count = 28 + Math.floor(Math.random()*18);
-    for(let i=0;i<count;i++){
-      const angle = Math.PI * 2 * Math.random();
-      const speed = 1.2 + Math.random()*3.8;
-      ctxParticles.push({
+    const mainColor = palette[Math.floor(Math.random() * palette.length)];
+    const subColor = palette[Math.floor(Math.random() * palette.length)];
+    const count = 26 + Math.floor(Math.random() * 18);
+    for(let i = 0; i < count; i++){
+      const angle = (Math.PI * 2 * i / count) + (Math.random() - 0.5) * 0.25;
+      const speed = 1.1 + Math.random() * 3.4;
+      fwParticles.push({
         x, y,
-        vx: Math.cos(angle)*speed,
-        vy: Math.sin(angle)*speed,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        trail: [{x, y}],
         life: 1,
-        decay: 0.008 + Math.random()*0.01,
-        size: 1.3 + Math.random()*2.1,
-        color: baseColor,
-        alpha: 0.65 + Math.random()*0.35
+        decay: 0.010 + Math.random() * 0.010,
+        size: 1.3 + Math.random() * 1.8,
+        color: Math.random() < 0.75 ? mainColor : subColor
       });
     }
   }
 
-  function drawBlackoutFireworks(ts){
-    if(!bfwRunning || !bfwCtx) return;
-    const w = blackoutFireworksCanvas.width, h = blackoutFireworksCanvas.height;
-    bfwCtx.globalCompositeOperation = 'source-over';
-    bfwCtx.fillStyle = 'rgba(0,0,0,0.22)';
-    bfwCtx.fillRect(0,0,w,h);
+  function updateAndDrawFireworks(dt){
+    if(!fwCtx || !fwCanvas) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    // 完全透明清空，不留黑底、绝不压暗原页面
+    fwCtx.clearRect(0, 0, w, h);
+    fwCtx.save();
+    fwCtx.globalCompositeOperation = 'lighter';
 
-    bfwCtx.globalCompositeOperation = 'lighter';
-    for(let i=bfwParticles.length-1;i>=0;i--){
-      const p = bfwParticles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.018;
-      p.vx *= 0.995;
-      p.vy *= 0.995;
-      p.life -= p.decay;
-      if(p.life <= 0){ bfwParticles.splice(i,1); continue; }
+    const step = dt / 16.67;
+    for(let i = fwParticles.length - 1; i >= 0; i--){
+      const p = fwParticles[i];
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      p.vy += 0.022 * step;
+      p.vx *= Math.pow(0.988, step);
+      p.vy *= Math.pow(0.988, step);
+      p.life -= p.decay * step;
 
-      bfwCtx.beginPath();
-      bfwCtx.globalAlpha = Math.max(0, p.life * p.alpha);
-      bfwCtx.fillStyle = p.color;
-      bfwCtx.shadowColor = p.color;
-      bfwCtx.shadowBlur = 12;
-      bfwCtx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-      bfwCtx.fill();
+      p.trail.push({x: p.x, y: p.y});
+      if(p.trail.length > 6) p.trail.shift();
+
+      if(p.life <= 0){
+        fwParticles.splice(i, 1);
+        continue;
+      }
+
+      // 拖尾线
+      if(p.trail.length > 1){
+        fwCtx.beginPath();
+        fwCtx.moveTo(p.trail[0].x, p.trail[0].y);
+        for(let k = 1; k < p.trail.length; k++){
+          fwCtx.lineTo(p.trail[k].x, p.trail[k].y);
+        }
+        fwCtx.strokeStyle = p.color;
+        fwCtx.globalAlpha = Math.max(0, p.life * 0.42);
+        fwCtx.lineWidth = Math.max(0.8, p.size * 0.75);
+        fwCtx.lineCap = 'round';
+        fwCtx.stroke();
+      }
+
+      // 粒子亮点
+      fwCtx.beginPath();
+      fwCtx.globalAlpha = Math.max(0, p.life * 0.92);
+      fwCtx.fillStyle = p.color;
+      fwCtx.shadowColor = p.color;
+      fwCtx.shadowBlur = 10;
+      fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fwCtx.fill();
     }
-    bfwCtx.globalAlpha = 1;
-    bfwCtx.shadowBlur = 0;
-
-    bfwTimer += (ts - bfwLast);
-    bfwLast = ts;
-    if(bfwTimer > 360){
-      bfwTimer = 0;
-      spawnFireworkOn(bfwParticles, w, h);
-    }
-
-    bfwRafId = requestAnimationFrame(drawBlackoutFireworks);
+    fwCtx.restore();
   }
 
-  function startBlackoutFireworks(){
-    if(!blackoutFireworksCanvas || !bfwCtx) return;
-    resizeFireworks();
-    bfwCtx.clearRect(0,0,blackoutFireworksCanvas.width,blackoutFireworksCanvas.height);
-    bfwRunning = true;
-    bfwLast = performance.now();
-    bfwTimer = 0;
-    bfwParticles = [];
-    // 进入黑屏的首帧同时绽放三朵烟花，与字幕同步出现
-    spawnFireworkOn(bfwParticles, blackoutFireworksCanvas.width, blackoutFireworksCanvas.height);
-    spawnFireworkOn(bfwParticles, blackoutFireworksCanvas.width, blackoutFireworksCanvas.height);
-    spawnFireworkOn(bfwParticles, blackoutFireworksCanvas.width, blackoutFireworksCanvas.height);
-    bfwRafId = requestAnimationFrame(drawBlackoutFireworks);
+  function createButterflies(){
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const makeOne = (el, side) => {
+      const wingL = el.querySelector('.bf-wing-l');
+      const wingR = el.querySelector('.bf-wing-r');
+      const isLeft = side === 'left';
+      return {
+        el, wingL, wingR,
+        isLeft,
+        startX: isLeft ? -68 : w + 68,
+        startY: isLeft ? h * 0.34 : h * 0.56,
+        entryDuration: isLeft ? 2400 : 2700,
+        // ∞字形参数：两只蝴蝶节奏、相位和微幅漂移错开，避免僵硬对称
+        speed: isLeft ? 0.00078 : 0.00072,
+        phase: isLeft ? 0.35 : Math.PI + 0.55,
+        centerXRatio: isLeft ? 0.50 : 0.50,
+        centerYRatio: isLeft ? 0.38 : 0.52,
+        ampXRatio: isLeft ? 0.35 : 0.33,
+        ampYRatio: isLeft ? 0.14 : 0.15,
+        baseScale: isLeft ? 1.0 : 0.9,
+        flapPhase: isLeft ? 0 : 1.7,
+        x: isLeft ? -68 : w + 68,
+        y: isLeft ? h * 0.34 : h * 0.56,
+        angle: isLeft ? Math.PI * 0.5 : -Math.PI * 0.5
+      };
+    };
+    butterflies = [];
+    if(bfLeftEl) butterflies.push(makeOne(bfLeftEl, 'left'));
+    if(bfRightEl) butterflies.push(makeOne(bfRightEl, 'right'));
   }
 
-  function stopBlackoutFireworks(){
-    bfwRunning = false;
-    if(bfwRafId !== null){
-      cancelAnimationFrame(bfwRafId);
-      bfwRafId = null;
-    }
-    bfwParticles = [];
-    if(bfwCtx && blackoutFireworksCanvas){
-      bfwCtx.clearRect(0,0,blackoutFireworksCanvas.width,blackoutFireworksCanvas.height);
-    }
+  function updateButterflies(ts, dt){
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const elapsed = ts - celebrationStartTs;
+    const secDt = Math.min(dt, 50) / 1000;
+
+    butterflies.forEach((b) => {
+      // 计算 ∞ 型（双纽线/利萨茹 8 字）目标位置 + 轻微自然起伏
+      const t = elapsed * b.speed + b.phase;
+      const cx = w * b.centerXRatio;
+      const cy = h * b.centerYRatio;
+      const ax = Math.min(w * b.ampXRatio, 190);
+      const ay = Math.min(h * b.ampYRatio, 130);
+
+      // 标准卧8（∞）轨迹：x = cx + ax * sin(t), y = cy + ay * sin(2t)
+      // 叠加低频自然漂移，使每圈都有轻微有机变化而非机械重复
+      const driftX = Math.sin(t * 0.43) * 14;
+      const driftY = Math.cos(t * 0.61) * 11;
+      const loopX = cx + ax * Math.sin(t) + driftX;
+      const loopY = cy + ay * Math.sin(2 * t) + driftY;
+
+      // 从屏幕两侧柔和弧线飞入，再无缝并入 ∞ 循环
+      const rawP = Math.min(1, elapsed / b.entryDuration);
+      const ease = 1 - Math.pow(1 - rawP, 3);
+      const entryArcY = Math.sin(rawP * Math.PI) * (b.isLeft ? -36 : 32);
+
+      const nextX = b.startX * (1 - ease) + loopX * ease;
+      const nextY = b.startY * (1 - ease) + loopY * ease + entryArcY * (1 - rawP);
+
+      const dx = nextX - b.x;
+      const dy = nextY - b.y;
+
+      // 根据切线方向平滑转向（SVG 蝴蝶头朝上，因此加 +90°）
+      if(Math.hypot(dx, dy) > 0.05){
+        const targetAngle = Math.atan2(dy, dx) + Math.PI / 2;
+        let diff = ((targetAngle - b.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        b.angle += diff * Math.min(1, secDt * 7.5);
+      }
+
+      // 拟态双翅扇动：向上爬升时扇翅略快，下滑时略舒缓，带轻微滑翔停顿感
+      const climbBoost = dy < 0 ? 1.22 : 0.88;
+      b.flapPhase += secDt * 12.5 * climbBoost;
+      // 非对称波形：下拍有力、回弹轻盈
+      const rawFlap = Math.sin(b.flapPhase) + 0.18 * Math.sin(b.flapPhase * 2);
+      const normFlap = (rawFlap + 1.18) / 2.36; // 0..1
+      const wingScaleX = 0.24 + 0.82 * normFlap;
+      const wingSkewY = (0.5 - normFlap) * 8;
+      const bodyLift = (0.5 - normFlap) * 2.4;
+
+      if(b.wingL){
+        b.wingL.style.transform = `scaleX(${wingScaleX.toFixed(3)}) skewY(${wingSkewY.toFixed(2)}deg)`;
+      }
+      if(b.wingR){
+        b.wingR.style.transform = `scaleX(${wingScaleX.toFixed(3)}) skewY(${(-wingSkewY).toFixed(2)}deg)`;
+      }
+
+      // 随飞行位置轻微透视缩放（营造远近感）
+      const depthScale = b.baseScale * (0.94 + 0.08 * Math.cos(t));
+      const deg = (b.angle * 180 / Math.PI).toFixed(2);
+      b.el.style.transform = `translate3d(${(nextX - 27).toFixed(2)}px, ${(nextY - 27 + bodyLift).toFixed(2)}px, 0) rotate(${deg}deg) scale(${depthScale.toFixed(3)})`;
+
+      b.x = nextX;
+      b.y = nextY;
+    });
   }
 
+  function celebrationTick(ts){
+    if(!celebrationRunning) return;
+    const dt = Math.min(ts - celebrationLastTs, 64);
+    celebrationLastTs = ts;
+
+    fwSpawnAcc += dt;
+    if(fwSpawnAcc >= 560){
+      fwSpawnAcc = 0;
+      spawnFirework();
+    }
+
+    updateAndDrawFireworks(dt);
+    updateButterflies(ts, dt);
+
+    celebrationRafId = requestAnimationFrame(celebrationTick);
+  }
+
+  function startCelebration(){
+    if(celebrationRunning) return;
+    celebrationRunning = true;
+    if(celebrationLayer) celebrationLayer.classList.add('active');
+    if(nyGlow) nyGlow.classList.add('active');
+
+    resizeCelebration();
+    fwParticles = [];
+    fwSpawnAcc = 0;
+    celebrationStartTs = performance.now();
+    celebrationLastTs = celebrationStartTs;
+
+    // 立即绽放两朵烟花
+    spawnFirework();
+    spawnFirework();
+
+    // 初始化并从左右两侧放飞两只蓝色线稿蝴蝶
+    createButterflies();
+    if(bfLeftEl) bfLeftEl.classList.add('visible');
+    if(bfRightEl) bfRightEl.classList.add('visible');
+
+    celebrationRafId = requestAnimationFrame(celebrationTick);
+  }
+
+  function stopCelebration(){
+    celebrationRunning = false;
+    if(celebrationRafId !== null){
+      cancelAnimationFrame(celebrationRafId);
+      celebrationRafId = null;
+    }
+    fwParticles = [];
+    if(fwCtx && fwCanvas){
+      fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+    if(bfLeftEl) bfLeftEl.classList.remove('visible');
+    if(bfRightEl) bfRightEl.classList.remove('visible');
+    if(celebrationLayer) celebrationLayer.classList.remove('active');
+    if(nyGlow) nyGlow.classList.remove('active');
+  }
+
+  /* ===== 音乐播放器 ===== */
   let currentTrackIndex = 0;
 
   function renderPlaylist(){
@@ -790,77 +986,6 @@
   function showToast(msg){toastMsg.textContent=msg;toastEl.classList.add('show');}
   toastClose.addEventListener('click',()=>toastEl.classList.remove('show'));
 
-  let blackoutTriggered=false;
-  let blackoutTimer=null;
-  let blackoutLine2Timer=null;
-
-  function clearBlackout(){
-    if(boLine1Ko) boLine1Ko.classList.remove('show');
-    if(boLine1Zh) boLine1Zh.classList.remove('show');
-    if(boLine2Ko) boLine2Ko.classList.remove('show');
-    if(boLine2Zh) boLine2Zh.classList.remove('show');
-    if(blackoutOverlay){
-      blackoutOverlay.classList.remove('show');
-      blackoutOverlay.style.display='none';
-    }
-    stopBlackoutFireworks();
-    if(blackoutTimer){
-      clearTimeout(blackoutTimer);
-      blackoutTimer = null;
-    }
-    if(blackoutLine2Timer){
-      clearTimeout(blackoutLine2Timer);
-      blackoutLine2Timer = null;
-    }
-  }
-
-  function returnToMainPage(){
-    clearBlackout();
-    if(stageControls) stageControls.classList.remove('show');
-    if(albumScene) albumScene.classList.remove('opened','centered');
-    if(stageOverlay) stageOverlay.classList.remove('active');
-    if(headerEl) headerEl.classList.remove('dimmed');
-    if(deskStage) deskStage.classList.remove('dimmed');
-    if(actionBar) actionBar.classList.remove('dimmed');
-    if(dipperZone) dipperZone.classList.remove('dimmed');
-    if(nyGlow) nyGlow.classList.add('active');
-    isAnimating = false;
-  }
-
-  function startBlackoutSequence(){
-    if(blackoutTriggered) return;
-    blackoutTriggered = true;
-
-    if(blackoutOverlay){
-      blackoutOverlay.style.display='flex';
-      blackoutOverlay.classList.add('show');
-    }
-
-    // 黑屏、烟花与字幕同一时刻出现
-    startBlackoutFireworks();
-    requestAnimationFrame(()=>{
-      if(boLine1Ko) boLine1Ko.classList.add('show');
-      if(boLine1Zh) boLine1Zh.classList.add('show');
-    });
-
-    const idx5 = PLAYLIST.findIndex(t => t.src.includes('bgm5'));
-    if(idx5 >= 0){
-      selectTrack(idx5, true);
-    }else if(PLAYLIST.length){
-      selectTrack(0, true);
-    }
-
-    blackoutLine2Timer = setTimeout(()=>{
-      if(boLine2Ko) boLine2Ko.classList.add('show');
-      if(boLine2Zh) boLine2Zh.classList.add('show');
-    }, 1200);
-
-    // 5秒后强制返回主桌面，保证所有功能可正常使用
-    blackoutTimer = setTimeout(()=>{
-      returnToMainPage();
-    }, 5000);
-  }
-
   function renderShelves(){
     undrawnRow.innerHTML='';drawnRow.innerHTML='';
     const undrawn=ALBUMS.filter(a=>!drawnMap.has(a.id));
@@ -893,11 +1018,12 @@
       drawBtn.style.display='none';
       allDoneBox.classList.add('show');
       if(drawAgainBtn) drawAgainBtn.style.display='none';
-      startBlackoutSequence();
+      startCelebration();
     }else{
       drawBtn.style.display='inline-block';
       allDoneBox.classList.remove('show');
       if(drawAgainBtn) drawAgainBtn.style.display='inline-block';
+      stopCelebration();
     }
   }
 
@@ -1061,9 +1187,7 @@
   resetBtn.addEventListener('click',()=>{
     if(isAnimating)return;
     drawnMap.clear();
-    blackoutTriggered = false;
-    clearBlackout();
-    if(nyGlow) nyGlow.classList.remove('active');
+    stopCelebration();
     renderShelves();
   });
 
